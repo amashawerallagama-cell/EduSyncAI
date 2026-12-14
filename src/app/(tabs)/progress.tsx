@@ -1,0 +1,549 @@
+import { Ionicons } from '@expo/vector-icons';
+import { onAuthStateChanged } from 'firebase/auth';
+import { collection, doc, getDoc, getDocs } from 'firebase/firestore';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import {
+  ActivityIndicator,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+} from 'react-native';
+import { auth, db } from '../../firebaseConfig';
+import { getUserMaterials, StudyMaterial } from '../../services/materialService';
+import { studyContentStore } from '../../services/studyContentStore';
+
+interface TopicItem {
+  id?: string;
+  title: string;
+  studied?: boolean;
+  completed?: boolean;
+  mastered?: boolean;
+  quizAccuracy?: number;
+}
+
+interface ModuleRecord {
+  id: string;
+  code: string;
+  name: string;
+  credits?: number;
+  examDate?: string | null;
+  topics: TopicItem[];
+}
+
+function calcDaysLeft(dateStr?: string | null): number | null {
+  if (!dateStr) return null;
+  const target = new Date(`${dateStr}T23:59:59`);
+  if (Number.isNaN(target.getTime())) return null;
+  const diff = target.getTime() - Date.now();
+  return Math.max(0, Math.ceil(diff / (1000 * 60 * 60 * 24)));
+}
+
+export default function ProgressTab() {
+  const [uid, setUid] = useState<string | null>(auth.currentUser?.uid ?? null);
+  const [loading, setLoading] = useState(true);
+  const [modules, setModules] = useState<ModuleRecord[]>([]);
+  const [materials, setMaterials] = useState<StudyMaterial[]>([]);
+  const [semesterEndDate, setSemesterEndDate] = useState<string | null>(null);
+  const [storeSummary, setStoreSummary] = useState(() =>
+    studyContentStore.getProgressSummary()
+  );
+
+  useEffect(() => {
+    setStoreSummary(studyContentStore.getProgressSummary());
+    const unsubscribe = studyContentStore.subscribe(() => {
+      setStoreSummary(studyContentStore.getProgressSummary());
+    });
+    return unsubscribe;
+  }, []);
+
+  const resetProgressState = useCallback(() => {
+    setModules([]);
+    setMaterials([]);
+    setSemesterEndDate(null);
+  }, []);
+
+  const loadProgressData = useCallback(async (userId: string) => {
+    try {
+      setLoading(true);
+      const [userSnap, modSnap, mats] = await Promise.all([
+        getDoc(doc(db, 'users', userId)).catch(() => null),
+        getDocs(collection(db, 'users', userId, 'modules')).catch(() => null),
+        getUserMaterials(userId).catch(() => []),
+      ]);
+
+      if (userSnap?.exists()) {
+        const u = userSnap.data() as any;
+        setSemesterEndDate(u.semesterEndDate || null);
+      }
+
+      const loadedMods: ModuleRecord[] = modSnap
+        ? modSnap.docs.map((d) => {
+            const raw = d.data() as any;
+            return {
+              id: d.id,
+              code: String(raw.code || d.id),
+              name: String(raw.name || raw.title || 'Module'),
+              credits: Number(raw.credits ?? 3),
+              examDate: raw.examDate || null,
+              topics: Array.isArray(raw.topics) ? raw.topics : [],
+            };
+          })
+        : [];
+
+      setModules(loadedMods);
+      setMaterials(mats);
+    } catch (err) {
+      console.error('Failed to load progress data:', err);
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    const unsub = onAuthStateChanged(auth, (user) => {
+      const nextUid = user?.uid ?? null;
+      resetProgressState();
+      setUid(nextUid);
+      if (nextUid) {
+        loadProgressData(nextUid);
+      } else {
+        setLoading(false);
+      }
+    });
+    return unsub;
+  }, [loadProgressData, resetProgressState]);
+
+  const stats = useMemo(() => {
+    const allTopics = modules.flatMap((m) => m.topics || []);
+    const totalTopics = allTopics.length;
+
+    const {
+      totalReviewed,
+      byRating,
+      byLessonKey,
+      totalQuizAnswered,
+      totalQuizCorrect,
+      completedSummariesCount,
+    } = storeSummary;
+
+    const totalRatingActions = byRating.hard + byRating.good + byRating.easy;
+    const confidentRatings = byRating.good + byRating.easy;
+
+    const studiedCount =
+      allTopics.filter((t) => Boolean(t.studied || t.completed || t.mastered))
+        .length +
+      totalReviewed +
+      completedSummariesCount;
+
+    const completedCount =
+      allTopics.filter((t) => Boolean(t.completed || t.mastered)).length +
+      completedSummariesCount;
+
+    const masteredTopics = allTopics.filter(
+      (t) =>
+        Boolean(t.mastered) ||
+        (Boolean(t.completed) && (t.quizAccuracy ?? 0) >= 80)
+    );
+    const masteredFromCards =
+      totalRatingActions > 0 ? Math.floor(confidentRatings / 2) : 0;
+    const masteredCount = masteredTopics.length + masteredFromCards;
+
+    const studyPackCount = materials.filter((m) => Boolean(m.studyPack)).length;
+    const quizQuestionCount =
+      materials.reduce((sum, m) => sum + (m.studyPack?.quiz?.length || 0), 0) +
+      totalQuizAnswered;
+
+    const completionDenominator = Math.max(1, totalTopics + completedSummariesCount);
+    const completionPct =
+      totalTopics > 0 || completedSummariesCount > 0
+        ? Math.min(100, Math.round((completedCount / completionDenominator) * 100))
+        : 0;
+
+    const hasEnoughData =
+      totalTopics > 0 &&
+      (studiedCount > 0 || quizQuestionCount > 0 || totalRatingActions > 0);
+
+    const topicMasteryScore =
+      totalRatingActions > 0
+        ? Math.min(
+            100,
+            ((byRating.easy * 1 + byRating.good * 0.75 + byRating.hard * 0.25) /
+              totalRatingActions) *
+              100
+          )
+        : totalTopics > 0
+        ? (masteredTopics.length / totalTopics) * 100
+        : 0;
+
+    const revisionRetentionScore = Math.min(
+      100,
+      ((totalReviewed * 8 +
+        completedSummariesCount * 10 +
+        studyPackCount * 12) /
+        Math.max(1, totalTopics || 1)) *
+        50
+    );
+
+    const mockExamScore =
+      totalQuizAnswered > 0
+        ? Math.round((totalQuizCorrect / totalQuizAnswered) * 100)
+        : quizQuestionCount > 0
+        ? Math.min(
+            100,
+            Math.round(
+              (masteredTopics.length / Math.max(1, totalTopics)) * 100 + 35
+            )
+          )
+        : 0;
+
+    const readinessScore = hasEnoughData
+      ? Math.round(
+          topicMasteryScore * 0.6 +
+            revisionRetentionScore * 0.2 +
+            mockExamScore * 0.2
+        )
+      : null;
+
+    const hardLessons = Object.values(byLessonKey)
+      .filter((item) => item.ratingsCount.hard > 0)
+      .map((item) => item.lessonTitle);
+
+    const weakTopics = [
+      ...hardLessons.map((title) => `Re-practice Hard flashcards in "${title}"`),
+      ...allTopics
+        .filter((t) => !masteredTopics.includes(t))
+        .map((t) => `Revise "${t.title}" and complete a topic quiz before moving on.`),
+    ];
+
+    return {
+      totalModules: modules.length,
+      totalMaterials: materials.length,
+      totalTopics,
+      studiedCount,
+      completedCount,
+      masteredCount,
+      completionPct,
+      hasEnoughData,
+      readinessScore,
+      weakTopics,
+      byRating,
+      totalReviewed,
+      totalQuizAnswered,
+      totalQuizCorrect,
+      completedSummariesCount,
+      lessonFlashcardList: Object.values(byLessonKey),
+    };
+  }, [modules, materials, storeSummary]);
+
+  const semesterDaysLeft = useMemo(
+    () => calcDaysLeft(semesterEndDate),
+    [semesterEndDate]
+  );
+
+  if (loading) {
+    return (
+      <View style={styles.center}>
+        <ActivityIndicator size="large" color="#2563EB" />
+      </View>
+    );
+  }
+
+  if (!uid) {
+    return (
+      <View style={styles.center}>
+        <Text style={styles.emptyTitle}>Sign In Required</Text>
+        <Text style={styles.emptySub}>
+          Sign in to view your learning & exam progress.
+        </Text>
+      </View>
+    );
+  }
+
+  return (
+    <ScrollView contentContainerStyle={styles.container}>
+      <Text style={styles.title}>Progress & Readiness</Text>
+      <Text style={styles.subtitle}>
+        Tracks flashcard ratings (Hard / Good / Easy), quizzes, summaries, and exam readiness
+      </Text>
+
+      {/* Overall Study Progress */}
+      <View style={styles.card}>
+        <Text style={styles.cardTitle}>Overall Study Progress</Text>
+        <View style={styles.kpiGrid}>
+          <View style={styles.kpiBox}>
+            <Text style={styles.kpiNum}>{stats.totalModules}</Text>
+            <Text style={styles.kpiLabel}>Modules</Text>
+          </View>
+          <View style={styles.kpiBox}>
+            <Text style={styles.kpiNum}>{stats.totalReviewed}</Text>
+            <Text style={styles.kpiLabel}>Cards Reviewed</Text>
+          </View>
+          <View style={styles.kpiBox}>
+            <Text style={styles.kpiNum}>{stats.studiedCount}</Text>
+            <Text style={styles.kpiLabel}>Studied</Text>
+          </View>
+          <View style={styles.kpiBox}>
+            <Text style={styles.kpiNum}>{stats.masteredCount}</Text>
+            <Text style={styles.kpiLabel}>Mastered</Text>
+          </View>
+        </View>
+
+        <Text style={styles.progressSummary}>
+          Syllabus Completion:{' '}
+          <Text style={styles.bold}>{stats.completionPct}%</Text> (
+          {stats.completedCount}/{Math.max(1, stats.totalTopics)} topics &
+          summaries)
+        </Text>
+        <Text style={styles.semCountdown}>
+          Quiz Accuracy:{' '}
+          <Text style={styles.bold}>
+            {stats.totalQuizAnswered > 0
+              ? `${stats.totalQuizCorrect}/${stats.totalQuizAnswered} (${Math.round(
+                  (stats.totalQuizCorrect / stats.totalQuizAnswered) * 100
+                )}%)`
+              : 'No quizzes attempted yet'}
+          </Text>
+        </Text>
+        <Text style={styles.semCountdown}>
+          Semester End:{' '}
+          <Text style={styles.bold}>
+            {semesterEndDate
+              ? `${semesterEndDate} (${semesterDaysLeft ?? 0} days left)`
+              : 'Not set'}
+          </Text>
+        </Text>
+      </View>
+
+      {/* Flashcard Recall Ratings Breakdown */}
+      <View style={styles.card}>
+        <Text style={styles.cardTitle}>Flashcard Recall Ratings</Text>
+        <View style={styles.ratingRow}>
+          <View style={[styles.ratingPill, styles.hardPill]}>
+            <Text style={styles.hardNum}>{stats.byRating.hard}</Text>
+            <Text style={styles.hardLabel}>Hard</Text>
+          </View>
+          <View style={[styles.ratingPill, styles.goodPill]}>
+            <Text style={styles.goodNum}>{stats.byRating.good}</Text>
+            <Text style={styles.goodLabel}>Good</Text>
+          </View>
+          <View style={[styles.ratingPill, styles.easyPill]}>
+            <Text style={styles.easyNum}>{stats.byRating.easy}</Text>
+            <Text style={styles.easyLabel}>Easy</Text>
+          </View>
+        </View>
+
+        {stats.lessonFlashcardList.length > 0 && (
+          <View style={{ marginTop: 12, gap: 8 }}>
+            {stats.lessonFlashcardList.map((lp) => (
+              <View
+                key={`${lp.moduleId}::${lp.lessonId}`}
+                style={styles.lessonProgRow}
+              >
+                <Text style={styles.lessonProgTitle}>{lp.lessonTitle}</Text>
+                <Text style={styles.lessonProgMeta}>
+                  {lp.reviewedIndices.length} reviewed • H:{lp.ratingsCount.hard}{' '}
+                  G:{lp.ratingsCount.good} E:{lp.ratingsCount.easy}
+                </Text>
+              </View>
+            ))}
+          </View>
+        )}
+      </View>
+
+      {/* Exam Readiness Score */}
+      <View style={styles.card}>
+        <View style={styles.rowBetween}>
+          <Text style={styles.cardTitle}>Exam Readiness Score</Text>
+          <Ionicons name="analytics-outline" size={20} color="#2563EB" />
+        </View>
+        {stats.readinessScore === null ? (
+          <Text style={styles.notEnoughText}>Not enough data yet</Text>
+        ) : (
+          <>
+            <Text style={styles.readinessValue}>{stats.readinessScore}%</Text>
+            <Text style={styles.formulaNote}>
+              Weighted: Mastery (60%) + Revision/Retention (20%) + Mock
+              Performance (20%)
+            </Text>
+          </>
+        )}
+      </View>
+
+      {/* Exam Countdowns per Module */}
+      <View style={styles.card}>
+        <Text style={styles.cardTitle}>Module Exam Countdowns</Text>
+        {modules.length === 0 ? (
+          <Text style={styles.emptySub}>No semester modules loaded yet.</Text>
+        ) : (
+          modules.map((m) => {
+            const days = calcDaysLeft(m.examDate);
+            const modTotal = m.topics.length;
+            const modCompleted = m.topics.filter(
+              (t) => t.completed || t.mastered
+            ).length;
+            const modPct =
+              modTotal > 0 ? Math.round((modCompleted / modTotal) * 100) : 0;
+
+            return (
+              <View key={m.id} style={styles.modRow}>
+                <View style={{ flex: 1 }}>
+                  <Text style={styles.modCode}>
+                    {m.code} • {m.name}
+                  </Text>
+                  <Text style={styles.modMeta}>
+                    Syllabus: {modPct}% • Exam Date: {m.examDate || 'Not set'}
+                  </Text>
+                </View>
+                <View style={styles.daysBadge}>
+                  <Text style={styles.daysBadgeText}>
+                    {days !== null ? `${days}d left` : 'No date'}
+                  </Text>
+                </View>
+              </View>
+            );
+          })
+        )}
+      </View>
+
+      {/* Personalized Recommendations */}
+      <View style={styles.card}>
+        <Text style={styles.cardTitle}>Personalized Study Recommendations</Text>
+        {stats.weakTopics.length > 0 ? (
+          stats.weakTopics.slice(0, 4).map((rec, i) => (
+            <Text key={i} style={styles.recItem}>
+              - {rec}
+            </Text>
+          ))
+        ) : (
+          <Text style={styles.recItem}>
+            - Review flashcards and rate them as Hard, Good, or Easy to start
+            building personalized recommendations.
+          </Text>
+        )}
+      </View>
+    </ScrollView>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: {
+    padding: 18,
+    paddingTop: 48,
+    paddingBottom: 32,
+    backgroundColor: '#F8FAFC',
+    flexGrow: 1,
+  },
+  center: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    padding: 20,
+  },
+  title: { fontSize: 22, fontWeight: '800', color: '#0F172A' },
+  subtitle: {
+    fontSize: 13,
+    color: '#64748B',
+    marginTop: 2,
+    marginBottom: 14,
+  },
+  emptyTitle: { fontSize: 18, fontWeight: '700', color: '#0F172A' },
+  emptySub: { fontSize: 13, color: '#64748B', marginTop: 4 },
+  card: {
+    backgroundColor: '#FFF',
+    borderRadius: 16,
+    padding: 16,
+    borderWidth: 1,
+    borderColor: '#E2E8F0',
+    marginBottom: 14,
+  },
+  cardTitle: {
+    fontSize: 16,
+    fontWeight: '800',
+    color: '#0F172A',
+    marginBottom: 10,
+  },
+  rowBetween: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+  kpiGrid: { flexDirection: 'row', gap: 8, marginBottom: 12 },
+  kpiBox: {
+    flex: 1,
+    backgroundColor: '#F8FAFC',
+    borderRadius: 12,
+    padding: 10,
+    alignItems: 'center',
+    borderWidth: 1,
+    borderColor: '#E2E8F0',
+  },
+  kpiNum: { fontSize: 18, fontWeight: '800', color: '#2563EB' },
+  kpiLabel: {
+    fontSize: 11,
+    color: '#64748B',
+    fontWeight: '600',
+    marginTop: 2,
+    textAlign: 'center',
+  },
+  progressSummary: { fontSize: 13, color: '#334155' },
+  semCountdown: { fontSize: 13, color: '#334155', marginTop: 4 },
+  bold: { fontWeight: '700', color: '#0F172A' },
+  ratingRow: { flexDirection: 'row', gap: 8 },
+  ratingPill: {
+    flex: 1,
+    borderRadius: 12,
+    paddingVertical: 10,
+    alignItems: 'center',
+    borderWidth: 1,
+  },
+  hardPill: { backgroundColor: '#FEF2F2', borderColor: '#FECACA' },
+  goodPill: { backgroundColor: '#EFF6FF', borderColor: '#BFDBFE' },
+  easyPill: { backgroundColor: '#ECFDF5', borderColor: '#A7F3D0' },
+  hardNum: { fontSize: 17, fontWeight: '800', color: '#B91C1C' },
+  goodNum: { fontSize: 17, fontWeight: '800', color: '#1D4ED8' },
+  easyNum: { fontSize: 17, fontWeight: '800', color: '#047857' },
+  hardLabel: { fontSize: 11, fontWeight: '700', color: '#991B1B', marginTop: 2 },
+  goodLabel: { fontSize: 11, fontWeight: '700', color: '#1E40AF', marginTop: 2 },
+  easyLabel: { fontSize: 11, fontWeight: '700', color: '#065F46', marginTop: 2 },
+  lessonProgRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    backgroundColor: '#F8FAFC',
+    padding: 10,
+    borderRadius: 10,
+    borderWidth: 1,
+    borderColor: '#E2E8F0',
+    gap: 8,
+  },
+  lessonProgTitle: { fontSize: 13, fontWeight: '700', color: '#0F172A', flex: 1 },
+  lessonProgMeta: { fontSize: 11, fontWeight: '600', color: '#475569' },
+  notEnoughText: { fontSize: 15, fontWeight: '700', color: '#D97706' },
+  readinessValue: { fontSize: 32, fontWeight: '900', color: '#059669' },
+  formulaNote: { fontSize: 11, color: '#64748B', marginTop: 4 },
+  modRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingVertical: 10,
+    borderTopWidth: 1,
+    borderTopColor: '#F1F5F9',
+    gap: 10,
+  },
+  modCode: { fontSize: 13, fontWeight: '700', color: '#0F172A' },
+  modMeta: { fontSize: 12, color: '#64748B', marginTop: 2 },
+  daysBadge: {
+    backgroundColor: '#EFF6FF',
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: 999,
+  },
+  daysBadgeText: { fontSize: 11, fontWeight: '700', color: '#1D4ED8' },
+  recItem: {
+    fontSize: 13,
+    color: '#334155',
+    lineHeight: 20,
+    marginBottom: 6,
+  },
+});

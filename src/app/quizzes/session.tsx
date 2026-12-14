@@ -1,0 +1,368 @@
+import { Ionicons } from '@expo/vector-icons';
+import { useLocalSearchParams, useRouter } from 'expo-router';
+import { onAuthStateChanged } from 'firebase/auth';
+import { useEffect, useState } from 'react';
+import {
+    ActivityIndicator,
+    ScrollView,
+    StyleSheet,
+    Text,
+    TouchableOpacity,
+    View,
+} from 'react-native';
+import { auth } from '../../firebaseConfig';
+import {
+    getUserModulesWithLessons,
+    StudentModuleWithLessons,
+} from '../../services/lessonStudyService';
+import {
+    studyContentStore,
+    StudyQuizItem,
+} from '../../services/studyContentStore';
+
+export default function LessonQuizSessionScreen() {
+  const router = useRouter();
+  const params = useLocalSearchParams<{
+    moduleId: string;
+    lessonId: string;
+    lessonTitle?: string;
+    moduleCode?: string;
+    moduleName?: string;
+  }>();
+
+  const { moduleId, lessonId } = params;
+  const [loading, setLoading] = useState(true);
+  const [currentModule, setCurrentModule] =
+    useState<StudentModuleWithLessons | null>(null);
+  const [answers, setAnswers] = useState<Record<number, string>>({});
+  const [, setStoreTick] = useState(0);
+
+  useEffect(() => {
+    const unsub = studyContentStore.subscribe(() => {
+      setStoreTick((v) => v + 1);
+    });
+    return unsub;
+  }, []);
+
+  useEffect(() => {
+    const unsubAuth = onAuthStateChanged(auth, async (user) => {
+      if (!user?.uid || !moduleId) {
+        setLoading(false);
+        return;
+      }
+      try {
+        setLoading(true);
+        const list = await getUserModulesWithLessons(user.uid);
+        const found = list.find((m) => m.id === moduleId) ?? null;
+        setCurrentModule(found);
+      } catch (err) {
+        console.error('Failed to load lesson quiz:', err);
+      } finally {
+        setLoading(false);
+      }
+    });
+    return unsubAuth;
+  }, [moduleId]);
+
+  const lesson =
+    currentModule?.lessons.find((l) => l.id === lessonId) ?? null;
+  const lessonTitle = lesson?.title || params.lessonTitle || 'Lesson Quiz';
+
+  const storePack =
+    moduleId && lessonId
+      ? studyContentStore.getLessonContent(moduleId, lessonId)
+      : null;
+  const quizList: StudyQuizItem[] =
+    storePack?.quiz && storePack.quiz.length > 0
+      ? storePack.quiz
+      : lesson?.generated?.quiz ?? [];
+
+  const answeredCount = Object.keys(answers).length;
+  const correctCount = quizList.reduce(
+    (acc, q, i) => (answers[i] === q.correctAnswer ? acc + 1 : acc),
+    0
+  );
+
+  const handleSelectOption = (qIndex: number, option: string, q: StudyQuizItem) => {
+    if (answers[qIndex] !== undefined) return;
+
+    setAnswers((prev) => ({ ...prev, [qIndex]: option }));
+
+    if (moduleId && lessonId) {
+      studyContentStore.recordQuizAnswer({
+        moduleId,
+        lessonId,
+        lessonTitle,
+        questionIndex: qIndex,
+        isCorrect: option === q.correctAnswer,
+        totalQuestions: quizList.length,
+      });
+    }
+  };
+
+  const handleReset = () => {
+    setAnswers({});
+    studyContentStore.resetLessonQuizProgress(moduleId, lessonId);
+  };
+
+  if (loading) {
+    return (
+      <View style={styles.center}>
+        <ActivityIndicator size="large" color="#2563EB" />
+      </View>
+    );
+  }
+
+  return (
+    <ScrollView
+      contentContainerStyle={styles.container}
+      showsVerticalScrollIndicator={false}
+    >
+      <View style={styles.topBar}>
+        <TouchableOpacity
+          style={styles.backBtn}
+          onPress={() => router.back()}
+          activeOpacity={0.8}
+        >
+          <Ionicons name="arrow-back" size={20} color="#0F172A" />
+          <Text style={styles.backText}>Lessons</Text>
+        </TouchableOpacity>
+
+        {quizList.length > 0 && (
+          <View style={styles.scoreBadge}>
+            <Text style={styles.scoreBadgeText}>
+              {correctCount}/{quizList.length} • {answeredCount} done
+            </Text>
+          </View>
+        )}
+      </View>
+
+      <View style={styles.headerCard}>
+        <Text style={styles.codeText}>
+          {currentModule?.code || params.moduleCode || 'Module'}
+        </Text>
+        <Text style={styles.lessonHeading}>{lessonTitle}</Text>
+      </View>
+
+      {quizList.length === 0 ? (
+        <View style={styles.emptyCard}>
+          <Text style={styles.emptyText}>
+            No quiz questions available for {lessonTitle} yet. Generate AI content
+            for this lesson in Materials first.
+          </Text>
+        </View>
+      ) : (
+        <View style={styles.sectionCard}>
+          {quizList.map((q, idx) => {
+            const picked = answers[idx];
+            const alreadyAnswered = picked !== undefined;
+            return (
+              <View key={idx} style={styles.qBlock}>
+                <Text style={styles.qText}>
+                  {idx + 1}. {q.question}
+                </Text>
+                {q.options.map((opt, oIdx) => {
+                  const isPicked = picked === opt;
+                  const isCorrect = opt === q.correctAnswer;
+                  return (
+                    <TouchableOpacity
+                      key={oIdx}
+                      disabled={alreadyAnswered}
+                      style={[
+                        styles.optBtn,
+                        isPicked &&
+                          (isCorrect ? styles.optCorrect : styles.optWrong),
+                        alreadyAnswered &&
+                          !isPicked &&
+                          isCorrect &&
+                          styles.optCorrect,
+                      ]}
+                      onPress={() => handleSelectOption(idx, opt, q)}
+                      activeOpacity={0.82}
+                    >
+                      <Text
+                        style={[
+                          styles.optText,
+                          isPicked && styles.optTextSelected,
+                        ]}
+                      >
+                        {opt}
+                      </Text>
+                    </TouchableOpacity>
+                  );
+                })}
+                {alreadyAnswered && (
+                  <Text style={styles.feedback}>
+                    Correct: {q.correctAnswer}
+                    {q.explanation ? ` — ${q.explanation}` : ''}
+                  </Text>
+                )}
+              </View>
+            );
+          })}
+
+          {answeredCount > 0 && (
+            <TouchableOpacity
+              style={styles.resetBtn}
+              onPress={handleReset}
+              activeOpacity={0.82}
+            >
+              <Ionicons name="refresh-outline" size={16} color="#2563EB" />
+              <Text style={styles.resetBtnText}>Reset Quiz Answers</Text>
+            </TouchableOpacity>
+          )}
+        </View>
+      )}
+    </ScrollView>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: {
+    padding: 18,
+    paddingTop: 46,
+    paddingBottom: 34,
+    backgroundColor: '#F4F7FB',
+    flexGrow: 1,
+  },
+  center: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    backgroundColor: '#F4F7FB',
+  },
+  topBar: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginBottom: 12,
+  },
+  backBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    backgroundColor: '#FFFFFF',
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: '#E2E8F0',
+  },
+  backText: {
+    fontSize: 13,
+    fontWeight: '700',
+    color: '#0F172A',
+  },
+  scoreBadge: {
+    backgroundColor: '#EFF6FF',
+    borderWidth: 1,
+    borderColor: '#BFDBFE',
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: 999,
+  },
+  scoreBadgeText: {
+    fontSize: 11,
+    fontWeight: '700',
+    color: '#1D4ED8',
+  },
+  headerCard: {
+    backgroundColor: '#FFFFFF',
+    borderRadius: 16,
+    padding: 16,
+    borderWidth: 1,
+    borderColor: '#E2E8F0',
+    marginBottom: 14,
+  },
+  codeText: {
+    fontSize: 12,
+    fontWeight: '700',
+    color: '#2563EB',
+  },
+  lessonHeading: {
+    fontSize: 18,
+    fontWeight: '800',
+    color: '#0F172A',
+    marginTop: 2,
+  },
+  sectionCard: {
+    backgroundColor: '#FFFFFF',
+    borderRadius: 20,
+    padding: 16,
+    borderWidth: 1,
+    borderColor: '#E8EEF5',
+  },
+  qBlock: {
+    backgroundColor: '#F8FAFC',
+    borderRadius: 15,
+    padding: 14,
+    borderWidth: 1,
+    borderColor: '#E2E8F0',
+    marginBottom: 12,
+  },
+  qText: {
+    fontSize: 14,
+    fontWeight: '700',
+    color: '#0F172A',
+    marginBottom: 10,
+    lineHeight: 20,
+  },
+  optBtn: {
+    backgroundColor: '#FFFFFF',
+    borderWidth: 1,
+    borderColor: '#E2E8F0',
+    padding: 12,
+    borderRadius: 11,
+    marginBottom: 7,
+  },
+  optCorrect: {
+    backgroundColor: '#DCFCE7',
+    borderColor: '#86EFAC',
+  },
+  optWrong: {
+    backgroundColor: '#FEE2E2',
+    borderColor: '#FCA5A5',
+  },
+  optText: {
+    fontSize: 13,
+    color: '#0F172A',
+  },
+  optTextSelected: {
+    fontWeight: '700',
+  },
+  feedback: {
+    fontSize: 12,
+    fontWeight: '700',
+    color: '#1D4ED8',
+    marginTop: 6,
+    lineHeight: 18,
+  },
+  resetBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 6,
+    paddingVertical: 10,
+    borderRadius: 12,
+    backgroundColor: '#EFF6FF',
+    marginTop: 4,
+  },
+  resetBtnText: {
+    fontSize: 13,
+    fontWeight: '700',
+    color: '#2563EB',
+  },
+  emptyCard: {
+    backgroundColor: '#FFFFFF',
+    borderRadius: 18,
+    padding: 20,
+    borderWidth: 1,
+    borderColor: '#E2E8F0',
+  },
+  emptyText: {
+    fontSize: 13,
+    color: '#64748B',
+    textAlign: 'center',
+    lineHeight: 20,
+  },
+});

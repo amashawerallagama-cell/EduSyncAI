@@ -1,0 +1,709 @@
+{
+  "university": {
+    "id": "rajarata-university-of-sri-lanka",
+    "name": "Rajarata University of Sri Lanka",
+    "faculty": {
+      "id": "faculty-of-management-studies",
+      "name": "Faculty of Management Studies",
+      "curriculumYear": 2024,
+      "departments": [
+        {
+          "id": "accountancy-and-finance",
+          "name": "Department of Accountancy and Finance",
+          "degree": "Bachelor of Science Honors in Accountancy and Finance",
+          "officialCurriculumUrl": "https://fms.rjt.ac.lk/acf-curricula-2024-batch/",
+          "publishedTotalCredits": 124,
+          "semesters": [
+            {
+              "year": 1,
+              "semester": 1,
+              "publishedCredits": 17,
+              "modules": [
+                { "code": "MGT 11013", "title": "Principles of Management", "credits": 3, "type": "core" },
+                { "code": "ACF 11023", "title": "Financial Accounting and Reporting", "credits": 3, "type": "core" },
+                { "code": "MGT 11033", "title": "Business Economics", "credits": 3, "type": "core" },
+                { "code": "MGT 11043", "title": "Business Mathematics", "credits": 3, "type": "core" },
+                { "code": "ITM 11053", "title": "Fundamentals of ICT", "credits": 3, "type": "core" },
+                { "code": "ELT 11062", "title": "English Communication Skills", "credits": 2, "type": "core" }
+              ]
+            },
+            {
+              "year": 1,
+              "semester": 2,
+              "publishedCredits": 15,
+              "modules": [
+                { "code": "MGT 12013", "title": "Organizational Behavior", "credits": 3, "type": "core" },
+                { "code": "ACF 12024", "title": "Corporate Financial Accounting", "credits": 4, "type": "core" },
+                { "code": "ACF 12032", "title": "Introduction to Data Analytics", "credits": 2, "type": "core" },
+                { "code": "MGT 12043", "title": "Business Statistics", "credits": 3, "type": "core" },
+                { "code": "ELT 12052", "title": "Business English", "credits": 2, "type": "core" },
+                { "code": "ACF 12061", "title": "Professional Skills Development I", "credits": 1, "type": "core" }
+              ]
+            },
+            {
+              "year": 2,
+              "semester": 1,
+              "publishedCredits": 14,
+              "modules": [
+                { "code": "ACF 21013", "title": "Management Accounting", "credits": 3, "type": "core" },
+                { "code": "ACF 21023", "title": "Taxation", "credits": 3, "type": "core" },
+                { "code": "MGT 21033", "title": "Corporate & Business Law", "credits": 3, "type": "core" },
+                { "code": "MKT 21043", "title": "Marketing Management", "credits": 3, "type": "core" },
+                { "code": "ITM 21052", "title": "Management Information Systems", "credits": 2, "type": "core" }
+              ]
+            },
+            {
+              "year": 2,
+              "semester": 2,
+              "publishedCredits": 16,
+              "modules": [
+                { "code": "ACF 22013", "title": "Auditing and Assurance", "credits": 3, "type": "core" },
+                { "code": "ACF 22023", "title": "Advanced Management Accounting", "credits": 3, "type": "core" },
+                { "code": "ACF 22033", "title": "Operational Research", "credits": 3, "type": "core" },
+                { "code": "ACF 22043", "title": "Financial Management", "credits": 3, "type": "core" },
+                { "code": "HRM 22053", "title": "Human Resource Management", "credits": 3, "type": "core" },
+                { "code": "ACF 22061", "title": "Professional Skills Development II", "credits": 1, "type": "core" }
+              ]
+            },
+            {
+              "year": 3,
+              "semester": 1,
+              "publishedCredits": 16,
+              "modules": [
+                { "code": "ACF 31013", "title": "Research Methodology", "credits": 3, "type": "core" },
+                { "code": "ACF 31023", "title": "Investment and Portfolio Management", "credits": 3, "type": "core" },
+                { "code": "ACF 31033", "title": "Computer Based Accounting & ERP", "credits": 3, "type": "core" },
+                { "code": "ACF 31043", "title": "Advanced Accounting Theory", "credits": 3, "type": "core" },
+                { "code": "ACF 31081", "title": "Essentials of Mindfulness and Resilience", "credits": 1, "type": "core" },
+                { "code": "ACF 31053", "title": "Sustainability Accounting and Reporting", "credits": 3, "type": "elective", "electiveGroup": "Group 1 (select 1)" },
+                { "code": "ACF 31063", "title": "Behavioral Finance", "credits": 3, "type": "elective", "electiveGroup": "Group 1 (select 1)" },
+                { "code": "ACF 31073", "title": "Financial Derivatives and Risk Management", "credits": 3, "type": "elective", "electiveGroup": "Group 1 (select 1)" }
+              ]
+            },
+            {
+              "year": 3,
+              "semester": 2,
+              "publishedCredits": 16,
+              "modules": [
+                { "code": "ACF 32013", "title": "Advanced Data Analytics and Visualization", "credits": 3, "type": "core" },
+                { "code": "ACF 32023", "title": "Financial Modeling and Forecasting", "credits": 3, "type": "core" },
+                { "code": "ACF 32033", "title": "Advanced Corporate Reporting", "credits": 3, "type": "core" },
+                { "code": "MGT 32043", "title": "Strategic Management", "credits": 3, "type": "core" },
+                { "code": "ACF 32081", "title": "Professional Skills Development III", "credits": 1, "type": "core" },
+                { "code": "ACF 32053", "title": "Financial Econometrics", "credits": 3, "type": "elective", "electiveGroup": "Group 1 (select 1)" },
+                { "code": "ACF 32063", "title": "Artificial Intelligence in Accounting and Finance", "credits": 3, "type": "elective", "electiveGroup": "Group 1 (select 1)" },
+                { "code": "ACF 32073", "title": "Contemporary Accounting in Block-chain and Digital Finance", "credits": 3, "type": "elective", "electiveGroup": "Group 1 (select 1)" }
+              ]
+            },
+            {
+              "year": 4,
+              "semester": 1,
+              "publishedCredits": 17,
+              "modules": [
+                { "code": "ACF 41013", "title": "Advanced Auditing, Governance and Risk", "credits": 3, "type": "core" },
+                { "code": "ACF 41065", "title": "Industrial Training I", "credits": 5, "type": "core" },
+                { "code": "ACF 41076", "title": "Research Project in Accounting and Finance", "credits": 6, "type": "core" },
+                { "code": "ACF 41023", "title": "Strategic Management Accounting", "credits": 3, "type": "elective", "electiveGroup": "Group 1 (select 1)" },
+                { "code": "ACF 41033", "title": "Forensic Accounting and Fraud Analysis", "credits": 3, "type": "elective", "electiveGroup": "Group 1 (select 1)" },
+                { "code": "ACF 41043", "title": "Bank and Credit Management", "credits": 3, "type": "elective", "electiveGroup": "Group 1 (select 1)" },
+                { "code": "ACF 41053", "title": "Financial Securities and Capital Markets", "credits": 3, "type": "elective", "electiveGroup": "Group 1 (select 1)" }
+              ]
+            },
+            {
+              "year": 4,
+              "semester": 2,
+              "publishedCredits": 13,
+              "modules": [
+                { "code": "ACF 42013", "title": "Financial Statement Analysis", "credits": 3, "type": "core" },
+                { "code": "ACF 42047", "title": "Industrial Training II", "credits": 7, "type": "core" },
+                { "code": "ACF 42023", "title": "Advanced Taxation", "credits": 3, "type": "elective", "electiveGroup": "Group 1 (select 1)" },
+                { "code": "ACF 42033", "title": "Business Valuation", "credits": 3, "type": "elective", "electiveGroup": "Group 1 (select 1)" }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "business-management",
+          "name": "Department of Business Management",
+          "degree": "Bachelor of Science Honors in Business Management",
+          "officialCurriculumUrl": "https://fms.rjt.ac.lk/bm-curricula-2024-batch/",
+          "publishedTotalCredits": 123,
+          "notes": [
+            "Year 1 Semester 2: Published course credits sum to 15; published semester total is 16.",
+            "ACF 12033 has 2 credits as published despite code ending in 3.",
+            "Year 3 Semester 2 module title 'Venture Creation and Organizational Developmen' is retained as published."
+          ],
+          "semesters": [
+            {
+              "year": 1,
+              "semester": 1,
+              "publishedCredits": 16,
+              "modules": [
+                { "code": "MGT 11013", "title": "Principles of Management", "credits": 3, "type": "core" },
+                { "code": "MGT 11023", "title": "Microeconomics", "credits": 3, "type": "core" },
+                { "code": "ACF 11033", "title": "Financial Accounting", "credits": 3, "type": "core" },
+                { "code": "MGT 11043", "title": "Business Mathematics", "credits": 3, "type": "core" },
+                { "code": "ITM 11053", "title": "Fundamentals of ICT", "credits": 3, "type": "core" },
+                { "code": "ELT 11061", "title": "English Communication Skills", "credits": 1, "type": "core" }
+              ]
+            },
+            {
+              "year": 1,
+              "semester": 2,
+              "publishedCredits": 16,
+              "modules": [
+                { "code": "MGT 12013", "title": "Organizational Behavior", "credits": 3, "type": "core" },
+                { "code": "MGT 12023", "title": "Macroeconomics", "credits": 3, "type": "core" },
+                { "code": "ACF 12033", "title": "Cost and Management Accounting", "credits": 2, "type": "core" },
+                { "code": "MGT 12043", "title": "Business Statistics", "credits": 3, "type": "core" },
+                { "code": "MGT 12052", "title": "Academic Writing", "credits": 2, "type": "core" },
+                { "code": "ELT 12061", "title": "Business English", "credits": 1, "type": "core" },
+                { "code": "MGT 12071", "title": "Self-empowerment and Career Planning", "credits": 1, "type": "core" }
+              ]
+            },
+            {
+              "year": 2,
+              "semester": 1,
+              "publishedCredits": 16,
+              "modules": [
+                { "code": "MKT 21013", "title": "Marketing Management", "credits": 3, "type": "core" },
+                { "code": "MGT 21023", "title": "Managerial Economics", "credits": 3, "type": "core" },
+                { "code": "MGT 21032", "title": "Introduction to Entrepreneurship", "credits": 2, "type": "core" },
+                { "code": "MGT 21043", "title": "Operational Research", "credits": 3, "type": "core" },
+                { "code": "ITM 21052", "title": "ICT Applications for Business", "credits": 2, "type": "core" },
+                { "code": "ELT 21062", "title": "Business Communication", "credits": 2, "type": "core" },
+                { "code": "MGT 21071", "title": "Teamwork and Collaboration", "credits": 1, "type": "core" }
+              ]
+            },
+            {
+              "year": 2,
+              "semester": 2,
+              "publishedCredits": 15,
+              "modules": [
+                { "code": "HRM 22013", "title": "Human Resource Management", "credits": 3, "type": "core" },
+                { "code": "MGT 22023", "title": "Business Law", "credits": 3, "type": "core" },
+                { "code": "MGT 22033", "title": "Operations Management", "credits": 3, "type": "core" },
+                { "code": "ACF 22043", "title": "Auditing & Taxation", "credits": 3, "type": "core" },
+                { "code": "MGT 22052", "title": "Creativity and Innovation Management", "credits": 2, "type": "core" },
+                { "code": "MGT 22061", "title": "Navigating Industry Dynamics", "credits": 1, "type": "core" }
+              ]
+            },
+            {
+              "year": 3,
+              "semester": 1,
+              "publishedCredits": 14,
+              "modules": [
+                { "code": "MGT 31013", "title": "Project Management", "credits": 3, "type": "core" },
+                { "code": "ACF 31023", "title": "Financial Management", "credits": 3, "type": "core" },
+                { "code": "ITM 31033", "title": "Management Information Systems", "credits": 3, "type": "core" },
+                { "code": "MGT 31042", "title": "Business Design Thinking", "credits": 2, "type": "core" },
+                { "code": "MGT 31081", "title": "Embracing Global Citizenship", "credits": 1, "type": "core" },
+                { "code": "MGT 31052", "title": "Logistic and Supply Chain Management", "credits": 2, "type": "elective", "electiveGroup": "Group 1 (select 1)" },
+                { "code": "MGT 31062", "title": "Procurement Management", "credits": 2, "type": "elective", "electiveGroup": "Group 1 (select 1)" }
+              ]
+            },
+            {
+              "year": 3,
+              "semester": 2,
+              "publishedCredits": 16,
+              "modules": [
+                { "code": "MGT 32013", "title": "Knowledge Management", "credits": 3, "type": "core" },
+                { "code": "MGT 32023", "title": "Research Methodology", "credits": 3, "type": "core" },
+                { "code": "MGT 32033", "title": "Business Process Management", "credits": 3, "type": "core" },
+                { "code": "MGT 32042", "title": "Fundamentals of Psychology and Sociology", "credits": 2, "type": "core" },
+                { "code": "ITM 32052", "title": "Business Application Development", "credits": 2, "type": "core" },
+                { "code": "MGT 32063", "title": "Business Analytics", "credits": 3, "type": "elective", "electiveGroup": "Group 1 (select 1)" },
+                { "code": "MGT 32073", "title": "Venture Creation and Organizational Developmen", "credits": 3, "type": "elective", "electiveGroup": "Group 1 (select 1)" }
+              ]
+            },
+            {
+              "year": 4,
+              "semester": 1,
+              "publishedCredits": 18,
+              "modules": [
+                { "code": "MGT 41014", "title": "Strategic Management", "credits": 4, "type": "core" },
+                { "code": "MGT 41024", "title": "International Business Management", "credits": 4, "type": "core" },
+                { "code": "MGT 41038", "title": "Research project", "credits": 8, "type": "core" },
+                { "code": "MGT 41042", "title": "Indigenous Management", "credits": 2, "type": "elective", "electiveGroup": "Group 1 (select 1)" },
+                { "code": "MGT 41052", "title": "Sustainable Business Development", "credits": 2, "type": "elective", "electiveGroup": "Group 1 (select 1)" }
+              ]
+            },
+            {
+              "year": 4,
+              "semester": 2,
+              "publishedCredits": 12,
+              "modules": [
+                { "code": "MGT 42018", "title": "Industrial Training", "credits": 8, "type": "core" },
+                { "code": "MGT 42024", "title": "Comprehensive Industry Project", "credits": 4, "type": "core" }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "human-resource-management",
+          "name": "Department of Human Resource Management",
+          "degree": "Bachelor of Science Honors in Human Resource Management",
+          "officialCurriculumUrl": "https://fms.rjt.ac.lk/hr-old-curriculum/",
+          "publishedTotalCredits": 124,
+          "semesters": [
+            {
+              "year": 1,
+              "semester": 1,
+              "publishedCredits": 17,
+              "modules": [
+                { "code": "MGT 11013", "title": "Principles of Management", "credits": 3, "type": "core" },
+                { "code": "HRM 11023", "title": "Employment Planning", "credits": 3, "type": "core" },
+                { "code": "ACF 11033", "title": "Financial Accounting", "credits": 3, "type": "core" },
+                { "code": "MGT 11043", "title": "Business Mathematics", "credits": 3, "type": "core" },
+                { "code": "ITM 11053", "title": "Fundamentals of ICT", "credits": 3, "type": "core" },
+                { "code": "ELT 11062", "title": "English Communication Skills", "credits": 2, "type": "core" }
+              ]
+            },
+            {
+              "year": 1,
+              "semester": 2,
+              "publishedCredits": 15,
+              "modules": [
+                { "code": "MGT 12013", "title": "Organizational Behavior", "credits": 3, "type": "core" },
+                { "code": "HRM 12023", "title": "Employee Resourcing", "credits": 3, "type": "core" },
+                { "code": "MGT 12033", "title": "Business Statistics", "credits": 3, "type": "core" },
+                { "code": "MGT 12043", "title": "Business Economics", "credits": 3, "type": "core" },
+                { "code": "HRM 12051", "title": "Professional Skills Development", "credits": 1, "type": "core" },
+                { "code": "ELT 12062", "title": "Business English", "credits": 2, "type": "core" }
+              ]
+            },
+            {
+              "year": 2,
+              "semester": 1,
+              "publishedCredits": 15,
+              "modules": [
+                { "code": "HRM 21013", "title": "Grievance Handling and Discipline Management", "credits": 3, "type": "core" },
+                { "code": "MKT 21023", "title": "Marketing Management", "credits": 3, "type": "core" },
+                { "code": "HRM 21032", "title": "Occupational Health and Safety Management", "credits": 2, "type": "core" },
+                { "code": "HRM 21042", "title": "Reward Management", "credits": 2, "type": "core" },
+                { "code": "ACF 21053", "title": "Cost and Management Accounting", "credits": 3, "type": "core" },
+                { "code": "ELT 21062", "title": "Business Communication", "credits": 2, "type": "core" }
+              ]
+            },
+            {
+              "year": 2,
+              "semester": 2,
+              "publishedCredits": 17,
+              "modules": [
+                { "code": "MGT 22013", "title": "Operations and Quality Management", "credits": 3, "type": "core" },
+                { "code": "HRM 22023", "title": "Labour Economics", "credits": 3, "type": "core" },
+                { "code": "HRM 22032", "title": "Performance Management", "credits": 2, "type": "core" },
+                { "code": "ITM 22043", "title": "Management Information Systems", "credits": 3, "type": "core" },
+                { "code": "ACF 22053", "title": "Operational Research", "credits": 3, "type": "core" },
+                { "code": "HRM 22061", "title": "Business Etiquette and Professionalism", "credits": 1, "type": "core" },
+                { "code": "HRM 22072", "title": "Knowledge Management", "credits": 2, "type": "elective", "electiveGroup": "Group 1 (select 1)" },
+                { "code": "HRM 22082", "title": "Organizational Leadership", "credits": 2, "type": "elective", "electiveGroup": "Group 1 (select 1)" }
+              ]
+            },
+            {
+              "year": 3,
+              "semester": 1,
+              "publishedCredits": 16,
+              "modules": [
+                { "code": "MGT 31013", "title": "Project Management", "credits": 3, "type": "core" },
+                { "code": "HRM 31023", "title": "Human Resource Development", "credits": 3, "type": "core" },
+                { "code": "HRM 31033", "title": "Workplace Psychology and Counselling", "credits": 3, "type": "core" },
+                { "code": "HRM 31042", "title": "Sustainability Applications", "credits": 2, "type": "core" },
+                { "code": "HRM 31053", "title": "Employment Law and Industrial Disputes", "credits": 3, "type": "core" },
+                { "code": "HRM 31062", "title": "Entrepreneurship and Innovation Management", "credits": 2, "type": "elective", "electiveGroup": "Group 1 (select 1)" },
+                { "code": "HRM 31072", "title": "Team Management", "credits": 2, "type": "elective", "electiveGroup": "Group 1 (select 1)" }
+              ]
+            },
+            {
+              "year": 3,
+              "semester": 2,
+              "publishedCredits": 14,
+              "modules": [
+                { "code": "MGT 32013", "title": "Strategic Management", "credits": 3, "type": "core" },
+                { "code": "HRM 32022", "title": "Financial Analysis for HR Professionals", "credits": 2, "type": "core" },
+                { "code": "HRM 32033", "title": "Research Methodology", "credits": 3, "type": "core" },
+                { "code": "HRM 32043", "title": "International Human Resource Management", "credits": 3, "type": "core" },
+                { "code": "HRM 32051", "title": "Employability Skills Development", "credits": 1, "type": "core" },
+                { "code": "HRM 32062", "title": "Human Resource Capstone", "credits": 2, "type": "elective", "electiveGroup": "Group 1 (select 1)" },
+                { "code": "HRM 32072", "title": "Cross Functional Management", "credits": 2, "type": "elective", "electiveGroup": "Group 1 (select 1)" }
+              ]
+            },
+            {
+              "year": 4,
+              "semester": 1,
+              "publishedCredits": 17,
+              "modules": [
+                { "code": "HRM 41013", "title": "Human Resource Information Systems", "credits": 3, "type": "core" },
+                { "code": "HRM 41023", "title": "HR Metrics and Analytics", "credits": 3, "type": "core" },
+                { "code": "HRM 41033", "title": "Strategic Human Resource Management", "credits": 3, "type": "core" },
+                { "code": "HRM 41048", "title": "Independent Research", "credits": 8, "type": "core" }
+              ]
+            },
+            {
+              "year": 4,
+              "semester": 2,
+              "publishedCredits": 13,
+              "modules": [
+                { "code": "HRM 42018", "title": "Industrial Training", "credits": 8, "type": "core" },
+                { "code": "HRM 42023", "title": "Contemporary Human Resource Management", "credits": 3, "type": "core" },
+                { "code": "HRM 42032", "title": "HR Auditing", "credits": 2, "type": "core" }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "information-systems",
+          "name": "Department of Information Systems",
+          "degree": "Bachelor of Science Honors in Information Systems",
+          "officialCurriculumUrl": "https://fms.rjt.ac.lk/is-curriculum-2024-batch/",
+          "publishedTotalCredits": 124,
+          "notes": [
+            "Industrial Training includes a comprehensive report and six months of compulsory industry training."
+          ],
+          "semesters": [
+            {
+              "year": 1,
+              "semester": 1,
+              "publishedCredits": 17,
+              "modules": [
+                { "code": "MGT 11013", "title": "Principles of Management", "credits": 3, "type": "core" },
+                { "code": "MGT 11023", "title": "Business Economics", "credits": 3, "type": "core" },
+                { "code": "ACF 11033", "title": "Financial Accounting", "credits": 3, "type": "core" },
+                { "code": "ITM 11043", "title": "Mathematics for Computing", "credits": 3, "type": "core" },
+                { "code": "ITM 11053", "title": "Foundation of Information Systems", "credits": 3, "type": "core" },
+                { "code": "ELT 11062", "title": "English Communication Skills", "credits": 2, "type": "core" }
+              ]
+            },
+            {
+              "year": 1,
+              "semester": 2,
+              "publishedCredits": 14,
+              "modules": [
+                { "code": "ITM 12013", "title": "Computer Programming", "credits": 3, "type": "core" },
+                { "code": "ITM 12022", "title": "Business Applications", "credits": 2, "type": "core" },
+                { "code": "MGT 12033", "title": "Organizational Behavior", "credits": 3, "type": "core" },
+                { "code": "ITM 12043", "title": "Statistics for Computing", "credits": 3, "type": "core" },
+                { "code": "ELT 12052", "title": "Business English", "credits": 2, "type": "core" },
+                { "code": "ITM 12061", "title": "Professional Skills Development I", "credits": 1, "type": "core" }
+              ]
+            },
+            {
+              "year": 2,
+              "semester": 1,
+              "publishedCredits": 17,
+              "modules": [
+                { "code": "ITM 21013", "title": "IT Infrastructure", "credits": 3, "type": "core" },
+                { "code": "ITM 21023", "title": "Database Management Systems", "credits": 3, "type": "core" },
+                { "code": "ITM 21033", "title": "Human Computer Interaction", "credits": 3, "type": "core" },
+                { "code": "MKT 21043", "title": "Marketing Management", "credits": 3, "type": "core" },
+                { "code": "ITM 21053", "title": "Advanced Computer Programming", "credits": 3, "type": "core" },
+                { "code": "ELT 21062", "title": "Business Communication", "credits": 2, "type": "core" }
+              ]
+            },
+            {
+              "year": 2,
+              "semester": 2,
+              "publishedCredits": 16,
+              "modules": [
+                { "code": "ACF 22013", "title": "Operational Research", "credits": 3, "type": "core" },
+                { "code": "ITM 22023", "title": "System Analysis and Design", "credits": 3, "type": "core" },
+                { "code": "ITM 22033", "title": "Management Information Systems", "credits": 3, "type": "core" },
+                { "code": "HRM 22043", "title": "Human Resource Management", "credits": 3, "type": "core" },
+                { "code": "ITM 22051", "title": "Professional Skills Development II", "credits": 1, "type": "core" },
+                { "code": "ITM 22063", "title": "Application Development", "credits": 3, "type": "elective", "electiveGroup": "Group 1 (select 1)" },
+                { "code": "ITM 22073", "title": "Enterprise Architecture", "credits": 3, "type": "elective", "electiveGroup": "Group 1 (select 1)" }
+              ]
+            },
+            {
+              "year": 3,
+              "semester": 1,
+              "publishedCredits": 15,
+              "modules": [
+                { "code": "ITM 31013", "title": "Data Analytics and Business Intelligence", "credits": 3, "type": "core" },
+                { "code": "ITM 31023", "title": "IS Project Management", "credits": 3, "type": "core" },
+                { "code": "ITM 31033", "title": "Computer Networks", "credits": 3, "type": "core" },
+                { "code": "ACF 31043", "title": "Financial Management", "credits": 3, "type": "core" },
+                { "code": "ITM 31053", "title": "Mobile Application Development", "credits": 3, "type": "elective", "electiveGroup": "Group 1 (select 1)" },
+                { "code": "ITM 31063", "title": "Business Process Management", "credits": 3, "type": "elective", "electiveGroup": "Group 1 (select 1)" }
+              ]
+            },
+            {
+              "year": 3,
+              "semester": 2,
+              "publishedCredits": 15,
+              "modules": [
+                { "code": "ITM 32013", "title": "Big Data Management", "credits": 3, "type": "core" },
+                { "code": "ITM 32023", "title": "Research Methodology", "credits": 3, "type": "core" },
+                { "code": "ITM 32034", "title": "IT Based Design and Development Project", "credits": 4, "type": "core" },
+                { "code": "ITM 32042", "title": "Exposure to IT Industry", "credits": 2, "type": "core" },
+                { "code": "ITM 32053", "title": "IS Security and Risk Management", "credits": 3, "type": "core" }
+              ]
+            },
+            {
+              "year": 4,
+              "semester": 1,
+              "publishedCredits": 19,
+              "modules": [
+                { "code": "ITM 41013", "title": "IS Strategy and Management", "credits": 3, "type": "core" },
+                { "code": "ITM 41028", "title": "Independent Research Thesis", "credits": 8, "type": "core" },
+                { "code": "ITM 41034", "title": "IS Audit and Control", "credits": 4, "type": "core" },
+                { "code": "ITM 41044", "title": "Software Quality Assurance", "credits": 4, "type": "elective", "electiveGroup": "Group 1 (select 1)" },
+                { "code": "ITM 41054", "title": "Information Systems Innovations and Emerging Technologies", "credits": 4, "type": "elective", "electiveGroup": "Group 1 (select 1)" }
+              ]
+            },
+            {
+              "year": 4,
+              "semester": 2,
+              "publishedCredits": 11,
+              "modules": [
+                { "code": "ITM 42018", "title": "Industrial Training", "credits": 8, "type": "core" },
+                { "code": "ITM 42023", "title": "Computer Ethics and Law", "credits": 3, "type": "core" }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "marketing-management",
+          "name": "Department of Marketing Management",
+          "degree": "Bachelor of Science Honors in Marketing Management",
+          "officialCurriculumUrl": "https://fms.rjt.ac.lk/mm-curriculum-2024-batch/",
+          "publishedTotalCredits": 120,
+          "notes": [
+            "Year 3 Semester 1: select one of the two optional modules, inferred from the published credit total."
+          ],
+          "semesters": [
+            {
+              "year": 1,
+              "semester": 1,
+              "publishedCredits": 16,
+              "modules": [
+                { "code": "MGT 11013", "title": "Principles of Management", "credits": 3, "type": "core" },
+                { "code": "MKT 11023", "title": "Fundamentals of Marketing", "credits": 3, "type": "core" },
+                { "code": "ACF 11033", "title": "Financial Accounting", "credits": 3, "type": "core" },
+                { "code": "MGT 11043", "title": "Business Mathematics", "credits": 3, "type": "core" },
+                { "code": "ITM 11053", "title": "Fundamentals of ICT", "credits": 3, "type": "core" },
+                { "code": "ELT 11061", "title": "English Communication Skills", "credits": 1, "type": "core" }
+              ]
+            },
+            {
+              "year": 1,
+              "semester": 2,
+              "publishedCredits": 14,
+              "modules": [
+                { "code": "MKT 12013", "title": "Consumer Behavior", "credits": 3, "type": "core" },
+                { "code": "MKT 12022", "title": "Digital Marketing Essentials", "credits": 2, "type": "core" },
+                { "code": "MGT 12033", "title": "Business Statistics", "credits": 3, "type": "core" },
+                { "code": "MGT 12043", "title": "Business Economics", "credits": 3, "type": "core" },
+                { "code": "MKT 12051", "title": "Creativity in Marketing", "credits": 1, "type": "core" },
+                { "code": "ELT 12062", "title": "Business English", "credits": 2, "type": "core" }
+              ]
+            },
+            {
+              "year": 2,
+              "semester": 1,
+              "publishedCredits": 16,
+              "modules": [
+                { "code": "MKT 21013", "title": "Integrated Marketing Communication", "credits": 3, "type": "core" },
+                { "code": "MKT 21024", "title": "Product and Brand Management", "credits": 4, "type": "core" },
+                { "code": "MGT 21032", "title": "Introduction to Entrepreneurship", "credits": 2, "type": "core" },
+                { "code": "MKT 21043", "title": "Marketing Automation", "credits": 3, "type": "core" },
+                { "code": "MKT 21052", "title": "Sales Management", "credits": 2, "type": "core" },
+                { "code": "ELT 21062", "title": "Business Communication", "credits": 2, "type": "core" }
+              ]
+            },
+            {
+              "year": 2,
+              "semester": 2,
+              "publishedCredits": 14,
+              "modules": [
+                { "code": "HRM 22013", "title": "Human Resource Management", "credits": 3, "type": "core" },
+                { "code": "MGT 22023", "title": "Business Law", "credits": 3, "type": "core" },
+                { "code": "MGT 22033", "title": "Operations Management", "credits": 3, "type": "core" },
+                { "code": "ITM 22043", "title": "Management Information System", "credits": 3, "type": "core" },
+                { "code": "MKT 22052", "title": "Customer Relationship Management", "credits": 2, "type": "core" }
+              ]
+            },
+            {
+              "year": 3,
+              "semester": 1,
+              "publishedCredits": 15,
+              "modules": [
+                { "code": "MKT 31013", "title": "Data Driven Marketing", "credits": 3, "type": "core" },
+                { "code": "ACF 31023", "title": "Financial Management", "credits": 3, "type": "core" },
+                { "code": "MKT 31033", "title": "Service Marketing", "credits": 3, "type": "core" },
+                { "code": "MKT 31063", "title": "Retail and Shopper Marketing", "credits": 3, "type": "core" },
+                { "code": "MGT 31043", "title": "Business Design Thinking", "credits": 3, "type": "elective", "electiveGroup": "Group 1 (select 1)" },
+                { "code": "THM 31053", "title": "Leisure and Recreation Marketing", "credits": 3, "type": "elective", "electiveGroup": "Group 1 (select 1)" }
+              ]
+            },
+            {
+              "year": 3,
+              "semester": 2,
+              "publishedCredits": 15,
+              "modules": [
+                { "code": "MKT 32013", "title": "Supply Chain Management", "credits": 3, "type": "core" },
+                { "code": "MGT 32023", "title": "Research Methodology", "credits": 3, "type": "core" },
+                { "code": "THM 32033", "title": "Event Management", "credits": 3, "type": "core" },
+                { "code": "MKT 32043", "title": "Media and Advertising", "credits": 3, "type": "core" },
+                { "code": "MGT 32053", "title": "Business Analytics", "credits": 3, "type": "core" }
+              ]
+            },
+            {
+              "year": 4,
+              "semester": 1,
+              "publishedCredits": 20,
+              "modules": [
+                { "code": "MGT 41014", "title": "Strategic Management", "credits": 4, "type": "core" },
+                { "code": "MKT 41023", "title": "Advanced Digital Marketing", "credits": 3, "type": "core" },
+                { "code": "MKT 41033", "title": "Sustainable Marketing", "credits": 3, "type": "core" },
+                { "code": "MKT 41042", "title": "Global Marketing", "credits": 2, "type": "core" },
+                { "code": "MKT 41058", "title": "Independent Research", "credits": 8, "type": "core" }
+              ]
+            },
+            {
+              "year": 4,
+              "semester": 2,
+              "publishedCredits": 10,
+              "modules": [
+                { "code": "MKT 42018", "title": "Industrial Training", "credits": 8, "type": "core" },
+                { "code": "MKT 42022", "title": "Marketing Capstone Project", "credits": 2, "type": "core" }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "tourism-and-hospitality-management",
+          "name": "Department of Tourism and Hospitality Management",
+          "degree": "Bachelor of Science Honors in Tourism and Hospitality Management",
+          "officialCurriculumUrl": "https://fms.rjt.ac.lk/thm-new-curricula-2024/",
+          "publishedTotalCredits": 125,
+          "notes": [
+            "Year 3 Semester 1: Published course credits sum to 19; published semester total is 18.",
+            "Language II modules list 3 credits despite codes ending in 2 and a conflicting semester total.",
+            "Internship I and II are compulsory one-month industry placements at end of years 2 and 3; Year 4 Semester 2 industrial training lasts six months.",
+            "THM 42024 is offered online."
+          ],
+          "semesters": [
+            {
+              "year": 1,
+              "semester": 1,
+              "publishedCredits": 14,
+              "modules": [
+                { "code": "MGT 11013", "title": "Principles of Management", "credits": 3, "type": "core" },
+                { "code": "THM 11023", "title": "Introduction to Tourism, Hospitality, and Events Industry", "credits": 3, "type": "core" },
+                { "code": "ITM 11033", "title": "Fundamentals of ICT", "credits": 3, "type": "core" },
+                { "code": "MGT 11043", "title": "Business Mathematics", "credits": 3, "type": "core" },
+                { "code": "ELT 11052", "title": "English Communication Skills", "credits": 2, "type": "core" }
+              ]
+            },
+            {
+              "year": 1,
+              "semester": 2,
+              "publishedCredits": 16,
+              "modules": [
+                { "code": "MGT 12013", "title": "Organizational Behaviour", "credits": 3, "type": "core" },
+                { "code": "THM 12023", "title": "Introduction to Food and Beverage Services", "credits": 3, "type": "core" },
+                { "code": "ELT 12032", "title": "Business English", "credits": 2, "type": "core" },
+                { "code": "THM 12042", "title": "Event Planning and Coordination", "credits": 2, "type": "core" },
+                { "code": "MGT 12052", "title": "Business Statistics", "credits": 2, "type": "core" },
+                { "code": "THM 12063", "title": "Front Office Management", "credits": 3, "type": "core" },
+                { "code": "THM 12071", "title": "Professional Skill Development I", "credits": 1, "type": "core" }
+              ]
+            },
+            {
+              "year": 2,
+              "semester": 1,
+              "publishedCredits": 17,
+              "modules": [
+                { "code": "THM 21012", "title": "Housekeeping Operations I", "credits": 2, "type": "core" },
+                { "code": "THM 21023", "title": "Tourism, Hospitality, and Events Marketing", "credits": 3, "type": "core" },
+                { "code": "THM 21033", "title": "Economics for Tourism", "credits": 3, "type": "core" },
+                { "code": "ACF 21042", "title": "Accounting for Tourism, Hospitality and Event Business", "credits": 2, "type": "core" },
+                { "code": "THM 21052", "title": "Event Logistics and Operations", "credits": 2, "type": "core" },
+                { "code": "ELT 21062", "title": "Business Communication", "credits": 2, "type": "core" },
+                { "code": "THM 21073", "title": "Food & Beverage Service Management", "credits": 3, "type": "elective", "electiveGroup": "Group 1 (select 1)" },
+                { "code": "THM 21083", "title": "Tourism and Recreational Geography", "credits": 3, "type": "elective", "electiveGroup": "Group 1 (select 1)" }
+              ]
+            },
+            {
+              "year": 2,
+              "semester": 2,
+              "publishedCredits": 15,
+              "modules": [
+                { "code": "HRM 22013", "title": "Human Resource Management", "credits": 3, "type": "core" },
+                { "code": "THM 22022", "title": "Professional Cookery I", "credits": 2, "type": "core" },
+                { "code": "THM 22032", "title": "Advanced Event Management", "credits": 2, "type": "core" },
+                { "code": "THM 22041", "title": "Tourism Analytics", "credits": 1, "type": "core" },
+                { "code": "THM 22051", "title": "Professional Skill Development II", "credits": 1, "type": "core" },
+                { "code": "THM 22062", "title": "Internship I", "credits": 2, "type": "core" },
+                { "code": "THM 22072", "title": "Housekeeping Operations II", "credits": 2, "type": "elective", "electiveGroup": "Group 1 (select 1)" },
+                { "code": "THM 22082", "title": "Cultural and Heritage Tourism", "credits": 2, "type": "elective", "electiveGroup": "Group 1 (select 1)" },
+                { "code": "THM 22092", "title": "German Language I", "credits": 2, "type": "elective", "electiveGroup": "Group 2 (select 1)" },
+                { "code": "THM 22102", "title": "French Language I", "credits": 2, "type": "elective", "electiveGroup": "Group 2 (select 1)" },
+                { "code": "THM 22112", "title": "Japanese Language I", "credits": 2, "type": "elective", "electiveGroup": "Group 2 (select 1)" }
+              ]
+            },
+            {
+              "year": 3,
+              "semester": 1,
+              "publishedCredits": 18,
+              "modules": [
+                { "code": "ACF 31013", "title": "Financial Management for Tourism Hospitality Businesses", "credits": 3, "type": "core" },
+                { "code": "THM 31023", "title": "Information Systems and Digital Tourism", "credits": 3, "type": "core" },
+                { "code": "THM 31032", "title": "Facility Planning for Tourism and Hospitality", "credits": 2, "type": "core" },
+                { "code": "THM 31042", "title": "Entrepreneurship in the Tourism and Hospitality Industry", "credits": 2, "type": "core" },
+                { "code": "THM 31053", "title": "Research Methodology", "credits": 3, "type": "core" },
+                { "code": "THM 31063", "title": "Cost Control and Revenue Management for Tourism & Hospitality", "credits": 3, "type": "elective", "electiveGroup": "Group 1 (select 1)" },
+                { "code": "THM 31073", "title": "Professional Tour Guiding", "credits": 3, "type": "elective", "electiveGroup": "Group 1 (select 1)" },
+                { "code": "THM 31082", "title": "German Language II", "credits": 3, "type": "elective", "electiveGroup": "Group 2 (select 1)" },
+                { "code": "THM 31092", "title": "French Language II", "credits": 3, "type": "elective", "electiveGroup": "Group 2 (select 1)" },
+                { "code": "THM 31102", "title": "Japanese Language II", "credits": 3, "type": "elective", "electiveGroup": "Group 2 (select 1)" }
+              ]
+            },
+            {
+              "year": 3,
+              "semester": 2,
+              "publishedCredits": 15,
+              "modules": [
+                { "code": "THM 32013", "title": "Environment and Sustainable Tourism Management", "credits": 3, "type": "core" },
+                { "code": "THM 32021", "title": "Event Management Practicum", "credits": 1, "type": "core" },
+                { "code": "THM 32033", "title": "Travel Agency and Tour Operations Management", "credits": 3, "type": "core" },
+                { "code": "THM 32041", "title": "Professional Skill Development III", "credits": 1, "type": "core" },
+                { "code": "THM 32052", "title": "Internship II", "credits": 2, "type": "core" },
+                { "code": "THM 32063", "title": "Food Safety and Human Nutrition", "credits": 3, "type": "elective", "electiveGroup": "Group 1 (select 1)" },
+                { "code": "THM 32073", "title": "Crisis and Disaster Management in Tourism and Hospitality", "credits": 3, "type": "elective", "electiveGroup": "Group 1 (select 1)" },
+                { "code": "THM 32082", "title": "German Language III", "credits": 2, "type": "elective", "electiveGroup": "Group 2 (select 1)" },
+                { "code": "THM 32092", "title": "French Language III", "credits": 2, "type": "elective", "electiveGroup": "Group 2 (select 1)" },
+                { "code": "THM 32102", "title": "Japanese Language III", "credits": 2, "type": "elective", "electiveGroup": "Group 2 (select 1)" }
+              ]
+            },
+            {
+              "year": 4,
+              "semester": 1,
+              "publishedCredits": 17,
+              "modules": [
+                { "code": "MGT 41014", "title": "Strategic Management", "credits": 4, "type": "core" },
+                { "code": "THM 41028", "title": "Research Project", "credits": 8, "type": "core" },
+                { "code": "THM 41033", "title": "Tourism Policy, Planning and Development", "credits": 3, "type": "elective", "electiveGroup": "Group 1 (select 1)" },
+                { "code": "THM 41043", "title": "Professional Cookery II", "credits": 3, "type": "elective", "electiveGroup": "Group 1 (select 1)" },
+                { "code": "THM 41052", "title": "German Language IV", "credits": 2, "type": "elective", "electiveGroup": "Group 2 (select 1)" },
+                { "code": "THM 41062", "title": "French Language IV", "credits": 2, "type": "elective", "electiveGroup": "Group 2 (select 1)" },
+                { "code": "THM 41072", "title": "Japanese Language IV", "credits": 2, "type": "elective", "electiveGroup": "Group 2 (select 1)" }
+              ]
+            },
+            {
+              "year": 4,
+              "semester": 2,
+              "publishedCredits": 13,
+              "modules": [
+                { "code": "THM 42018", "title": "Industrial Training and Report", "credits": 8, "type": "core" },
+                { "code": "THM 42024", "title": "Airline operations, reservations, ticketing, and ground handling", "credits": 4, "type": "core" },
+                { "code": "THM 42031", "title": "Scholarly Communications and Outreach", "credits": 1, "type": "core" }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  }
+}
