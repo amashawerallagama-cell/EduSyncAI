@@ -68,10 +68,12 @@ export async function askClaudeJson<S extends z.ZodType>(options: {
   content: ClaudeContent;
   effort?: 'low' | 'medium' | 'high';
   maxTokens?: number;
+  /** Abort after this long. Default 2 minutes; long generations need more. */
+  timeoutMs?: number;
 }): Promise<z.infer<S>> {
   const outputFormat = betaZodOutputFormat(options.schema);
   const controller = new AbortController();
-  const timeoutId = setTimeout(() => controller.abort(), 120_000);
+  const timeoutId = setTimeout(() => controller.abort(), options.timeoutMs ?? 120_000);
   let response: Response;
   try {
     response = await fetch('https://api.anthropic.com/v1/messages', {

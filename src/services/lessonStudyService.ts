@@ -392,8 +392,7 @@ export async function generateLessonStudyItems(params: {
       lessonTitle: lesson.title,
       notes,
       files: lesson.materials,
-      flashcardCount: 8,
-      quizCount: 5,
+      // No fixed counts: Claude sizes the summary, flashcards and quiz to the lesson.
       include: parts,
     });
 

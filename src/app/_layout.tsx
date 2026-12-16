@@ -4,6 +4,7 @@ import { onAuthStateChanged, User } from 'firebase/auth';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Alert } from 'react-native';
 import AppLoadingScreen from '../components/AppLoadingScreen';
+import { attachStudyProgressUser } from '../services/studyProgressSync';
 import NotificationPermissionPrompt from '../components/NotificationPermissionPrompt';
 import { auth } from '../firebaseConfig';
 import {
@@ -26,6 +27,8 @@ export default function RootLayout() {
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
       setUser(currentUser);
+      // Load this account's saved flashcard / quiz / summary progress.
+      attachStudyProgressUser(currentUser?.uid ?? null);
       if (!didInitRef.current) {
         didInitRef.current = true;
         setInitializing(false);

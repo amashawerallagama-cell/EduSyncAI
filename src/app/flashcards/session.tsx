@@ -24,6 +24,7 @@ import {
     StudyFlashcardItem,
 } from '../../services/studyContentStore';
 import { PremiumPromoCard } from '../../components/PremiumPromoCard';
+import { StudySetProgressBar } from '../../components/StudySetProgressBar';
 
 export default function LessonFlashcardSessionScreen() {
   const router = useRouter();
@@ -39,7 +40,8 @@ export default function LessonFlashcardSessionScreen() {
   const [loading, setLoading] = useState(true);
   const [currentModule, setCurrentModule] =
     useState<StudentModuleWithLessons | null>(null);
-  const [currentIndex, setCurrentIndex] = useState(0);
+  // null = continue from the saved position.
+  const [manualIndex, setManualIndex] = useState<number | null>(null);
   const [showAnswer, setShowAnswer] = useState(false);
   const [, setStoreTick] = useState(0);
 
@@ -100,32 +102,53 @@ export default function LessonFlashcardSessionScreen() {
       ? storePack.flashcards
       : lesson?.generated?.flashcards ?? [];
 
-  const safeIndex =
-    cards.length > 0 ? Math.min(currentIndex, cards.length - 1) : 0;
-  const activeCard = cards[safeIndex] ?? null;
+  // Saved progress belongs to this exact deck; regenerating the deck starts fresh.
+  const contentVersion = lesson?.generated?.updatedAt
+    ? String(lesson.generated.updatedAt)
+    : `n${cards.length}`;
 
   const lessonProgress = studyContentStore.getLessonProgress(
     moduleId,
-    lessonId
+    lessonId,
+    contentVersion
   );
+
+  const currentIndex = manualIndex ?? lessonProgress?.position ?? 0;
+  const safeIndex =
+    cards.length > 0 ? Math.min(currentIndex, cards.length - 1) : 0;
+  const activeCard = cards[safeIndex] ?? null;
+  const reviewedCount = lessonProgress?.reviewedIndices.length ?? 0;
+  const activeRating = lessonProgress?.ratings[safeIndex];
 
   const handleRateCard = (rating: FlashcardRating) => {
     if (!moduleId || !lessonId || !activeCard) return;
 
-    studyContentStore.recordFlashcardReview({
+    const next = studyContentStore.recordFlashcardReview({
       moduleId,
       lessonId,
       lessonTitle,
       cardIndex: safeIndex,
       rating,
+      totalCards: cards.length,
+      contentVersion,
     });
 
     setShowAnswer(false);
-    if (safeIndex + 1 < cards.length) {
-      setCurrentIndex(safeIndex + 1);
-    } else {
-      setCurrentIndex(0);
-    }
+    setManualIndex(next.position);
+  };
+
+  const goToCard = (index: number) => {
+    if (cards.length === 0) return;
+    const next = (index + cards.length) % cards.length;
+    setShowAnswer(false);
+    setManualIndex(next);
+    if (moduleId && lessonId) studyContentStore.setFlashcardPosition(moduleId, lessonId, next);
+  };
+
+  const handleReset = () => {
+    studyContentStore.resetLessonFlashcardProgress(moduleId, lessonId);
+    setShowAnswer(false);
+    setManualIndex(0);
   };
 
   if (loading) {
@@ -191,6 +214,22 @@ export default function LessonFlashcardSessionScreen() {
         )}
       </LinearGradient>
 
+      {cards.length > 0 && (
+        <StudySetProgressBar
+          label="Flashcards"
+          done={reviewedCount}
+          total={cards.length}
+          detail={
+            lessonProgress && reviewedCount > 0
+              ? `Hard ${lessonProgress.ratingsCount.hard} · Good ${lessonProgress.ratingsCount.good} · Easy ${lessonProgress.ratingsCount.easy}`
+              : undefined
+          }
+          colors={['#4F46E5', '#7C3AED', '#EC4899']}
+          resetWhat="card ratings"
+          onReset={handleReset}
+        />
+      )}
+
       {!activeCard ? (
         <View style={styles.emptyCard}>
           <Text style={styles.emptyText}>
@@ -209,6 +248,7 @@ export default function LessonFlashcardSessionScreen() {
               {showAnswer
                 ? 'ANSWER • Tap card to show question'
                 : 'QUESTION • Tap card to reveal answer'}
+              {activeRating ? `  •  Rated ${activeRating}` : ''}
             </Text>
 
             <Text style={styles.questionText}>{activeCard.question}</Text>
@@ -273,6 +313,25 @@ export default function LessonFlashcardSessionScreen() {
               </Text>
             </View>
           )}
+
+          <View style={styles.cardNavRow}>
+            <TouchableOpacity
+              style={styles.cardNavBtn}
+              onPress={() => goToCard(safeIndex - 1)}
+              activeOpacity={0.85}
+            >
+              <Ionicons name="chevron-back" size={16} color="#7C3AED" />
+              <Text style={styles.cardNavText}>Previous</Text>
+            </TouchableOpacity>
+            <TouchableOpacity
+              style={styles.cardNavBtn}
+              onPress={() => goToCard(safeIndex + 1)}
+              activeOpacity={0.85}
+            >
+              <Text style={styles.cardNavText}>Skip</Text>
+              <Ionicons name="chevron-forward" size={16} color="#7C3AED" />
+            </TouchableOpacity>
+          </View>
         </>
       )}
       <PremiumPromoCard />
@@ -281,6 +340,24 @@ export default function LessonFlashcardSessionScreen() {
 }
 
 const styles = StyleSheet.create({
+  cardNavRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    marginTop: 12,
+    marginBottom: 6,
+  },
+  cardNavBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    paddingHorizontal: 14,
+    paddingVertical: 9,
+    borderRadius: 999,
+    backgroundColor: '#FFFFFF',
+    borderWidth: 1,
+    borderColor: '#ECE7FB',
+  },
+  cardNavText: { fontSize: 13, fontWeight: '800', color: '#7C3AED' },
   container: {
     padding: 18,
     paddingTop: 46,

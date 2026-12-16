@@ -3,9 +3,10 @@ import { DecorBlobs } from '@/components/ui/DecorBlobs';
 import { Ionicons } from '@expo/vector-icons';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { onAuthStateChanged } from 'firebase/auth';
-import { useEffect, useState } from 'react';
+import { ComponentRef, useEffect, useRef, useState } from 'react';
 import {
     ActivityIndicator,
+    Alert,
     ScrollView,
     StyleSheet,
     Text,
@@ -22,6 +23,7 @@ import {
     StudyQuizItem,
 } from '../../services/studyContentStore';
 import { PremiumPromoCard } from '../../components/PremiumPromoCard';
+import { StudySetProgressBar } from '../../components/StudySetProgressBar';
 
 export default function LessonQuizSessionScreen() {
   const router = useRouter();
@@ -37,7 +39,9 @@ export default function LessonQuizSessionScreen() {
   const [loading, setLoading] = useState(true);
   const [currentModule, setCurrentModule] =
     useState<StudentModuleWithLessons | null>(null);
-  const [answers, setAnswers] = useState<Record<number, string>>({});
+  const scrollRef = useRef<ComponentRef<typeof ScrollView>>(null);
+  const questionY = useRef<Record<number, number>>({});
+  const didAutoScroll = useRef(false);
   const [, setStoreTick] = useState(0);
 
   useEffect(() => {
@@ -80,32 +84,51 @@ export default function LessonQuizSessionScreen() {
       ? storePack.quiz
       : lesson?.generated?.quiz ?? [];
 
-  const answeredCount = Object.keys(answers).length;
+  // Saved answers belong to this exact quiz; regenerating it starts fresh.
+  const contentVersion = lesson?.generated?.updatedAt
+    ? String(lesson.generated.updatedAt)
+    : `n${quizList.length}`;
+  const quizProgress = studyContentStore.getLessonQuizProgress(
+    moduleId,
+    lessonId,
+    contentVersion
+  );
+  // Answers come from the auto-saved progress, so they are still here after going back.
+  const answers: Record<number, string> = quizProgress?.answers ?? {};
+
+  const answeredCount = quizList.filter((_, i) => answers[i] !== undefined).length;
   const correctCount = quizList.reduce(
     (acc, q, i) => (answers[i] === q.correctAnswer ? acc + 1 : acc),
     0
   );
+  const firstUnanswered = quizList.findIndex((_, i) => answers[i] === undefined);
 
   const handleSelectOption = (qIndex: number, option: string, q: StudyQuizItem) => {
-    if (answers[qIndex] !== undefined) return;
-
-    setAnswers((prev) => ({ ...prev, [qIndex]: option }));
-
-    if (moduleId && lessonId) {
-      studyContentStore.recordQuizAnswer({
-        moduleId,
-        lessonId,
-        lessonTitle,
-        questionIndex: qIndex,
-        isCorrect: option === q.correctAnswer,
-        totalQuestions: quizList.length,
-      });
-    }
+    if (answers[qIndex] !== undefined || !moduleId || !lessonId) return;
+    studyContentStore.recordQuizAnswer({
+      moduleId,
+      lessonId,
+      lessonTitle,
+      questionIndex: qIndex,
+      selectedOption: option,
+      isCorrect: option === q.correctAnswer,
+      totalQuestions: quizList.length,
+      contentVersion,
+    });
   };
 
   const handleReset = () => {
-    setAnswers({});
     studyContentStore.resetLessonQuizProgress(moduleId, lessonId);
+    scrollRef.current?.scrollTo({ y: 0, animated: true });
+  };
+
+  /** Once questions are laid out, jump to where the student stopped last time. */
+  const handleQuestionsLayout = (sectionY: number) => {
+    if (didAutoScroll.current || answeredCount === 0 || firstUnanswered <= 0) return;
+    const y = questionY.current[firstUnanswered];
+    if (y === undefined) return;
+    didAutoScroll.current = true;
+    scrollRef.current?.scrollTo({ y: Math.max(0, sectionY + y - 16), animated: true });
   };
 
   if (loading) {
@@ -118,6 +141,7 @@ export default function LessonQuizSessionScreen() {
 
   return (
     <ScrollView
+      ref={scrollRef}
       contentContainerStyle={styles.container}
       showsVerticalScrollIndicator={false}
     >
@@ -153,6 +177,18 @@ export default function LessonQuizSessionScreen() {
         <Text style={[styles.lessonHeading, styles.onGradTitle]}>{lessonTitle}</Text>
       </LinearGradient>
 
+      {quizList.length > 0 && (
+        <StudySetProgressBar
+          label="Quiz"
+          done={answeredCount}
+          total={quizList.length}
+          detail={answeredCount > 0 ? `${correctCount} correct` : undefined}
+          colors={['#EA580C', '#F59E0B', '#EC4899']}
+          resetWhat="quiz answers"
+          onReset={handleReset}
+        />
+      )}
+
       {quizList.length === 0 ? (
         <View style={styles.emptyCard}>
           <Text style={styles.emptyText}>
@@ -161,12 +197,21 @@ export default function LessonQuizSessionScreen() {
           </Text>
         </View>
       ) : (
-        <View style={styles.sectionCard}>
+        <View
+          style={styles.sectionCard}
+          onLayout={(e) => handleQuestionsLayout(e.nativeEvent.layout.y)}
+        >
           {quizList.map((q, idx) => {
             const picked = answers[idx];
             const alreadyAnswered = picked !== undefined;
             return (
-              <View key={idx} style={styles.qBlock}>
+              <View
+                key={idx}
+                style={styles.qBlock}
+                onLayout={(e) => {
+                  questionY.current[idx] = e.nativeEvent.layout.y;
+                }}
+              >
                 <Text style={styles.qText}>
                   {idx + 1}. {q.question}
                 </Text>
@@ -213,7 +258,12 @@ export default function LessonQuizSessionScreen() {
           {answeredCount > 0 && (
             <TouchableOpacity
               style={styles.resetBtn}
-              onPress={handleReset}
+              onPress={() =>
+                Alert.alert('Reset quiz?', 'This clears your quiz answers for this lesson.', [
+                  { text: 'Cancel', style: 'cancel' },
+                  { text: 'Reset', style: 'destructive', onPress: handleReset },
+                ])
+              }
               activeOpacity={0.82}
             >
               <Ionicons name="refresh-outline" size={16} color="#7C3AED" />

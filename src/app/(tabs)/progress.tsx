@@ -4,7 +4,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useFocusEffect, useRouter } from 'expo-router';
 import { onAuthStateChanged } from 'firebase/auth';
 import { collection, doc, getDoc, getDocs } from 'firebase/firestore';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { ComponentProps, useCallback, useEffect, useMemo, useState } from 'react';
 import {
   ActivityIndicator,
   Alert,
@@ -17,7 +17,11 @@ import {
 import { auth, db } from '../../firebaseConfig';
 import { getUserMaterials, StudyMaterial } from '../../services/materialService';
 import { updateModuleExamDate } from '../../services/semesterService';
-import { studyContentStore } from '../../services/studyContentStore';
+import {
+  LessonFlashcardProgress,
+  LessonQuizProgress,
+  studyContentStore,
+} from '../../services/studyContentStore';
 import {
   getMockExamResults,
   MockExamResult,
@@ -48,6 +52,73 @@ function calcDaysLeft(dateStr?: string | null): number | null {
   if (Number.isNaN(target.getTime())) return null;
   const diff = target.getTime() - Date.now();
   return Math.max(0, Math.ceil(diff / (1000 * 60 * 60 * 24)));
+}
+
+interface LessonStudyRow {
+  key: string;
+  lessonTitle: string;
+  flashDone: number;
+  flashTotal: number;
+  quizDone: number;
+  quizTotal: number;
+  quizCorrect: number;
+  lastUpdated: number;
+}
+
+function buildLessonStudyList(
+  flash: Record<string, LessonFlashcardProgress>,
+  quiz: Record<string, LessonQuizProgress>
+): LessonStudyRow[] {
+  const keys = new Set([...Object.keys(flash), ...Object.keys(quiz)]);
+  return [...keys]
+    .map((key) => {
+      const f = flash[key];
+      const q = quiz[key];
+      return {
+        key,
+        lessonTitle: f?.lessonTitle || q?.lessonTitle || 'Lesson',
+        flashDone: f?.reviewedIndices.length ?? 0,
+        flashTotal: f?.totalCards ?? 0,
+        quizDone: q?.answeredIndices.length ?? 0,
+        quizTotal: q?.totalQuestions ?? 0,
+        quizCorrect: q?.correctCount ?? 0,
+        lastUpdated: Math.max(f?.lastUpdated ?? 0, q?.lastUpdated ?? 0),
+      };
+    })
+    .filter((r) => r.flashTotal > 0 || r.quizTotal > 0)
+    .sort((a, b) => b.lastUpdated - a.lastUpdated);
+}
+
+function LessonBar({
+  icon,
+  label,
+  done,
+  total,
+  color,
+}: {
+  icon: ComponentProps<typeof Ionicons>['name'];
+  label: string;
+  done: number;
+  total: number;
+  color: string;
+}) {
+  const pct = total > 0 ? Math.min(100, Math.round((done / total) * 100)) : 0;
+  return (
+    <View style={styles.lessonBarRow}>
+      <View style={styles.rowBetween}>
+        <View style={styles.lessonBarLabelRow}>
+          <Ionicons name={icon} size={13} color={color} />
+          <Text style={styles.lessonProgMeta}>{label}</Text>
+        </View>
+        <Text style={styles.lessonProgMeta}>
+          {done}/{total} · {pct}%
+        </Text>
+      </View>
+      <View style={styles.lessonBarTrack}>
+        <View style={[styles.lessonBarFill, { width: `${pct}%`, backgroundColor: color }]} />
+      </View>
+    </View>
+  );
 }
 
 export default function ProgressTab() {
@@ -274,7 +345,7 @@ export default function ProgressTab() {
       totalQuizAnswered,
       totalQuizCorrect,
       completedSummariesCount,
-      lessonFlashcardList: Object.values(byLessonKey),
+      lessonStudyList: buildLessonStudyList(byLessonKey, storeSummary.quizByLessonKey),
     };
   }, [modules, materials, storeSummary, mockSummary]);
 
@@ -395,22 +466,42 @@ export default function ProgressTab() {
             <Text style={styles.easyLabel}>Easy</Text>
           </View>
         </View>
+      </View>
 
-        {stats.lessonFlashcardList.length > 0 && (
-          <View style={{ marginTop: 12, gap: 8 }}>
-            {stats.lessonFlashcardList.map((lp) => (
-              <View
-                key={`${lp.moduleId}::${lp.lessonId}`}
-                style={styles.lessonProgRow}
-              >
-                <Text style={styles.lessonProgTitle}>{lp.lessonTitle}</Text>
-                <Text style={styles.lessonProgMeta}>
-                  {lp.reviewedIndices.length} reviewed • H:{lp.ratingsCount.hard}{' '}
-                  G:{lp.ratingsCount.good} E:{lp.ratingsCount.easy}
-                </Text>
-              </View>
-            ))}
-          </View>
+      {/* Per-lesson flashcard & quiz progress (auto-saved in each study set) */}
+      <View style={styles.card}>
+        <Text style={styles.cardTitle}>Lesson Progress</Text>
+        {stats.lessonStudyList.length === 0 ? (
+          <Text style={styles.emptySub}>
+            Start a flashcard set or quiz. Your progress in each lesson is saved here
+            automatically.
+          </Text>
+        ) : (
+          stats.lessonStudyList.map((lp) => (
+            <View key={lp.key} style={styles.lessonProgBlock}>
+              <Text style={styles.lessonProgTitle} numberOfLines={1}>
+                {lp.lessonTitle}
+              </Text>
+              {lp.flashTotal > 0 ? (
+                <LessonBar
+                  icon="layers-outline"
+                  label="Flashcards"
+                  done={lp.flashDone}
+                  total={lp.flashTotal}
+                  color="#7C3AED"
+                />
+              ) : null}
+              {lp.quizTotal > 0 ? (
+                <LessonBar
+                  icon="help-circle-outline"
+                  label={`Quiz · ${lp.quizCorrect} correct`}
+                  done={lp.quizDone}
+                  total={lp.quizTotal}
+                  color="#F59E0B"
+                />
+              ) : null}
+            </View>
+          ))
         )}
       </View>
 
@@ -628,18 +719,17 @@ const styles = StyleSheet.create({
   hardLabel: { fontSize: 11, fontWeight: '700', color: '#991B1B', marginTop: 2 },
   goodLabel: { fontSize: 11, fontWeight: '700', color: '#1E40AF', marginTop: 2 },
   easyLabel: { fontSize: 11, fontWeight: '700', color: '#065F46', marginTop: 2 },
-  lessonProgRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    backgroundColor: '#FAF9FF',
-    padding: 10,
-    borderRadius: 10,
-    borderWidth: 1,
-    borderColor: '#E9E4F7',
+  lessonProgTitle: { fontSize: 13, fontWeight: '800', color: '#1E1B4B' },
+  lessonProgBlock: {
     gap: 8,
+    paddingVertical: 10,
+    borderTopWidth: 1,
+    borderTopColor: '#F1EEFA',
   },
-  lessonProgTitle: { fontSize: 13, fontWeight: '700', color: '#1E1B4B', flex: 1 },
+  lessonBarRow: { gap: 5 },
+  lessonBarLabelRow: { flexDirection: 'row', alignItems: 'center', gap: 5 },
+  lessonBarTrack: { height: 7, borderRadius: 4, backgroundColor: '#F1EEFA', overflow: 'hidden' },
+  lessonBarFill: { height: '100%', borderRadius: 4 },
   lessonProgMeta: { fontSize: 11, fontWeight: '600', color: '#4B4870' },
   notEnoughText: { fontSize: 15, fontWeight: '700', color: '#D97706' },
   readinessValue: { fontSize: 32, fontWeight: '900', color: '#059669' },
