@@ -8,11 +8,15 @@ import {
   updateDoc,
 } from 'firebase/firestore';
 import { db } from '../firebaseConfig';
+import { Directory, File, Paths } from 'expo-file-system';
 import {
-  buildPartsFromMaterialUris,
-  GeminiPart,
-  generateWithFallback,
+  ALL_STUDY_PARTS,
+  generateStudyPackWithClaude,
+  isClaudeConfigured,
+  StudyPart,
 } from './aiStudyGenerator';
+
+export type { StudyPart } from './aiStudyGenerator';
 
 export interface UploadedLessonMaterial {
   id: string;
@@ -61,8 +65,6 @@ export interface StudentModuleWithLessons {
   lessons: ModuleLesson[];
 }
 
-const GEMINI_API_KEY = process.env.EXPO_PUBLIC_GEMINI_API_KEY?.trim() || '';
-const GROQ_API_KEY = process.env.EXPO_PUBLIC_GROQ_API_KEY?.trim() || '';
 const DEMO_MODE = process.env.EXPO_PUBLIC_DEMO_MODE?.trim() === 'true';
 
 function buildDemoStudyContent(params: {
@@ -198,37 +200,11 @@ export async function getUserModulesWithLessons(
       };
     });
 
-    if (lessons.length === 0) {
-      const baseTitles =
-        topics.length > 0
-          ? topics.map((t: any, i: number) => `Lesson ${i + 1}: ${t.title}`)
-          : [
-              'Lesson 1: Core Concepts',
-              'Lesson 2: Key Principles',
-              'Lesson 3: Exam Revision',
-            ];
-
-      lessons = [];
-      for (let i = 0; i < baseTitles.length; i++) {
-        const lessonId = `lesson-${i + 1}`;
-        const newLesson: ModuleLesson = {
-          id: lessonId,
-          title: baseTitles[i],
-          order: i + 1,
-          materials: [],
-        };
-        await setDoc(
-          doc(db, 'users', uid, 'modules', modDoc.id, 'lessons', lessonId),
-          {
-            ...newLesson,
-            createdAt: serverTimestamp(),
-          }
-        );
-        lessons.push(newLesson);
-      }
-    } else {
-      lessons.sort((a, b) => a.order - b.order);
-    }
+    // Lessons come only from uploaded material. Older versions auto-created empty
+    // placeholder lessons from the syllabus; hide those until they get content.
+    lessons = lessons
+      .filter((lesson) => lesson.materials.length > 0 || Boolean(lesson.generated))
+      .sort((a, b) => a.order - b.order);
 
     result.push({
       id: modDoc.id,
@@ -267,6 +243,50 @@ export async function addLessonToModule(
   );
 
   return lesson;
+}
+
+/**
+ * Copies a picked file into the app's documents folder. The document picker's
+ * cache copy can be deleted by the OS, which would break later AI generation.
+ */
+export async function persistPickedFile(
+  moduleId: string,
+  asset: { uri: string; name: string }
+): Promise<string> {
+  try {
+    const dir = new Directory(Paths.document, 'lesson-materials', moduleId);
+    dir.create({ intermediates: true, idempotent: true });
+    const safeName = asset.name.replace(/[^a-z0-9._-]+/gi, '_');
+    const destination = new File(dir, `${Date.now()}-${safeName}`);
+    await new File(asset.uri).copy(destination);
+    return destination.uri;
+  } catch (err) {
+    console.warn('Could not persist picked file, using picker URI:', err);
+    return asset.uri;
+  }
+}
+
+/** Creates the next numbered lesson in a module from an uploaded PDF. */
+export async function createLessonFromMaterial(params: {
+  uid: string;
+  moduleId: string;
+  title: string;
+  order: number;
+  material: Omit<UploadedLessonMaterial, 'id'>;
+}): Promise<ModuleLesson> {
+  const lesson = await addLessonToModule(
+    params.uid,
+    params.moduleId,
+    params.title,
+    params.order
+  );
+  const materials = await appendMaterialToLesson(
+    params.uid,
+    params.moduleId,
+    lesson.id,
+    params.material
+  );
+  return { ...lesson, materials };
 }
 
 export async function appendMaterialToLesson(
@@ -319,6 +339,11 @@ export async function appendMaterialToLesson(
   return updated;
 }
 
+/**
+ * Generates study content for one lesson. Pass `parts` to generate only the
+ * summary, flashcards and/or quiz; other parts already saved are kept.
+ * Throws if Claude fails, so the UI can show an error instead of fake content.
+ */
 export async function generateLessonStudyItems(params: {
   uid: string;
   moduleId: string;
@@ -326,121 +351,66 @@ export async function generateLessonStudyItems(params: {
   moduleName: string;
   lesson: ModuleLesson;
   extraNotes?: string;
+  parts?: StudyPart[];
 }): Promise<LessonGeneratedContent> {
   const { uid, moduleId, moduleCode, moduleName, lesson, extraNotes } = params;
+  const parts = params.parts?.length ? params.parts : ALL_STUDY_PARTS;
 
-  const materialNames = lesson.materials.map((m) => m.name).join(', ');
-  const demoFallback = buildDemoStudyContent({
-    moduleCode,
-    moduleName,
-    lesson,
-    materialNames,
-    extraNotes,
-  });
+  const existing: LessonGeneratedContent = lesson.generated ?? {
+    summary: '',
+    flashcards: [],
+    quiz: [],
+    updatedAt: '',
+  };
 
-  let generated: LessonGeneratedContent;
+  let fresh: Partial<Pick<LessonGeneratedContent, 'summary' | 'flashcards' | 'quiz'>>;
 
-  if (DEMO_MODE || (!GEMINI_API_KEY && !GROQ_API_KEY)) {
-    generated = demoFallback;
+  if (DEMO_MODE || !isClaudeConfigured()) {
+    const demo = buildDemoStudyContent({
+      moduleCode,
+      moduleName,
+      lesson,
+      materialNames: lesson.materials.map((m) => m.name).join(', '),
+      extraNotes,
+    });
+    fresh = {
+      ...(parts.includes('summary') ? { summary: demo.summary } : {}),
+      ...(parts.includes('flashcards') ? { flashcards: demo.flashcards } : {}),
+      ...(parts.includes('quiz') ? { quiz: demo.quiz } : {}),
+    };
   } else {
-    try {
-      const combinedNotes = [
-        extraNotes?.trim(),
-        ...lesson.materials.map((m) => m.notesText).filter(Boolean),
-        materialNames ? `Uploaded files: ${materialNames}` : '',
-        `Module: ${moduleCode} - ${moduleName}`,
-        `Lesson: ${lesson.title}`,
-      ]
-        .filter(Boolean)
-        .join('\n');
+    const notes = [
+      extraNotes?.trim(),
+      ...lesson.materials.map((m) => m.notesText).filter(Boolean),
+    ]
+      .filter(Boolean)
+      .join('\n\n');
 
-      const promptText = `
-You are an academic study assistant for EduSync AI.
-Generate exam-focused study material for:
-- Module: ${moduleCode} (${moduleName})
-- Lesson: ${lesson.title}
-- Context / Notes: ${combinedNotes}
+    fresh = await generateStudyPackWithClaude({
+      moduleCode,
+      moduleName,
+      lessonTitle: lesson.title,
+      notes,
+      files: lesson.materials,
+      flashcardCount: 8,
+      quizCount: 5,
+      include: parts,
+    });
 
-Return ONLY valid JSON matching this exact structure:
-{
-  "summary": "Clear, structured study summary using concise bullet points and key takeaways.",
-  "flashcards": [
-    { "question": "Clear recall question", "answer": "Accurate, concise answer" }
-  ],
-  "quiz": [
-    {
-      "question": "Multiple choice question",
-      "options": ["Option A", "Option B", "Option C", "Option D"],
-      "correctAnswer": "Exact matching option string",
-      "explanation": "Short explanation"
-    }
-  ]
-}
-Provide 6 flashcards and 4 multiple-choice quiz questions.
-`;
-
-      const fileParts = GEMINI_API_KEY
-        ? await buildPartsFromMaterialUris(lesson.materials)
-        : [];
-      const parts: GeminiPart[] = [{ text: promptText }, ...fileParts];
-
-      const data = await generateWithFallback(GEMINI_API_KEY, {
-        contents: [{ parts }],
-        generationConfig: {
-          temperature: 0.35,
-          maxOutputTokens: 3000,
-          responseMimeType: 'application/json',
-        },
-      });
-
-      const rawText: string =
-        data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
-      const cleanedJson = rawText.replace(/```json|```/g, '').trim();
-
-      let parsed: any = {};
-      try {
-        parsed = JSON.parse(cleanedJson);
-      } catch {
-        parsed = {};
-      }
-
-      const summary =
-        typeof parsed?.summary === 'string' && parsed.summary.trim()
-          ? parsed.summary.trim()
-          : '';
-
-      const flashcards: FlashcardItem[] = Array.isArray(parsed?.flashcards)
-        ? parsed.flashcards
-            .filter((f: any) => f?.question && f?.answer)
-            .map((f: any) => ({
-              question: String(f.question).trim(),
-              answer: String(f.answer).trim(),
-            }))
-        : [];
-
-      const quiz: QuizQuestionItem[] = Array.isArray(parsed?.quiz)
-        ? parsed.quiz
-            .filter((q: any) => q?.question && Array.isArray(q?.options))
-            .map((q: any) => ({
-              question: String(q.question).trim(),
-              options: q.options.map((opt: any) => String(opt)),
-              correctAnswer: String(q.correctAnswer || q.options[0] || ''),
-              explanation: q.explanation
-                ? String(q.explanation).trim()
-                : undefined,
-            }))
-        : [];
-
-      generated = {
-        summary: summary || demoFallback.summary,
-        flashcards: flashcards.length > 0 ? flashcards : demoFallback.flashcards,
-        quiz: quiz.length > 0 ? quiz : demoFallback.quiz,
-        updatedAt: new Date().toISOString(),
-      };
-    } catch {
-      generated = demoFallback;
+    const missing = parts.filter((part) =>
+      part === 'summary' ? !fresh.summary : !(fresh[part]?.length)
+    );
+    if (missing.length === parts.length) {
+      throw new Error('Claude returned empty study content. Please try again.');
     }
   }
+
+  const generated: LessonGeneratedContent = {
+    summary: fresh.summary ?? existing.summary ?? '',
+    flashcards: fresh.flashcards ?? existing.flashcards ?? [],
+    quiz: fresh.quiz ?? existing.quiz ?? [],
+    updatedAt: new Date().toISOString(),
+  };
 
   const lessonRef = doc(
     db,

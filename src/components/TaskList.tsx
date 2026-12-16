@@ -31,7 +31,7 @@ export const TaskList: React.FC<TaskListProps> = ({ tasks, onDeleteTask }) => {
       renderItem={({ item }) => (
         <View style={styles.taskCard}>
           <View style={styles.taskCardContent}>
-            <Ionicons name="checkmark-circle-outline" size={20} color="#007AFF" style={{ marginRight: 10 }} />
+            <Ionicons name="checkmark-circle-outline" size={20} color="#7C3AED" style={{ marginRight: 10 }} />
             <Text style={styles.taskTitle}>{item.title}</Text>
           </View>
           <TouchableOpacity onPress={() => onDeleteTask(item.id)}>

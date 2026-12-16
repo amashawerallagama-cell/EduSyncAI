@@ -92,7 +92,7 @@ export default function FlashcardsModulesScreen() {
   if (loading) {
     return (
       <View style={styles.center}>
-        <ActivityIndicator size="large" color="#2563EB" />
+        <ActivityIndicator size="large" color="#7C3AED" />
       </View>
     );
   }
@@ -101,7 +101,7 @@ export default function FlashcardsModulesScreen() {
     return (
       <View style={styles.center}>
         <View style={styles.emptyCard}>
-          <Ionicons name="lock-closed-outline" size={32} color="#2563EB" />
+          <Ionicons name="lock-closed-outline" size={32} color="#7C3AED" />
           <Text style={styles.emptyTitle}>Sign In Required</Text>
           <Text style={styles.emptySub}>
             Sign in to review lesson-wise flashcards.
@@ -116,18 +116,10 @@ export default function FlashcardsModulesScreen() {
       contentContainerStyle={styles.container}
       showsVerticalScrollIndicator={false}
     >
-      <View style={styles.topBar}>
-        <TouchableOpacity
-          style={styles.backBtn}
-          onPress={() => router.back()}
-          activeOpacity={0.8}
-        >
-          <Ionicons name="arrow-back" size={20} color="#0F172A" />
-          <Text style={styles.backText}>Home</Text>
-        </TouchableOpacity>
-      </View>
-
       <EduSyncHeader
+        onBack={() => router.back()}
+        backLabel="Home"
+        colors={['#4F46E5', '#7C3AED', '#EC4899']}
         title="Flashcards"
         subtitle="Tap a module to view lesson flashcards"
       />
@@ -171,7 +163,7 @@ export default function FlashcardsModulesScreen() {
                     </Text>
                     <Text style={styles.modName}>{mod.name}</Text>
                   </View>
-                  <Ionicons name="chevron-forward" size={19} color="#94A3B8" />
+                  <Ionicons name="chevron-forward" size={19} color="#A3A1BF" />
                 </TouchableOpacity>
               );
             })}
@@ -198,7 +190,7 @@ const styles = StyleSheet.create({
     padding: 18,
     paddingTop: 46,
     paddingBottom: 34,
-    backgroundColor: '#F4F7FB',
+    backgroundColor: '#F6F4FE',
     flexGrow: 1,
   },
   center: {
@@ -206,28 +198,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     padding: 20,
-    backgroundColor: '#F4F7FB',
-  },
-  topBar: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginBottom: 10,
-  },
-  backBtn: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    backgroundColor: '#FFFFFF',
-    paddingHorizontal: 12,
-    paddingVertical: 8,
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: '#E2E8F0',
-  },
-  backText: {
-    fontSize: 13,
-    fontWeight: '700',
-    color: '#0F172A',
+    backgroundColor: '#F6F4FE',
   },
   emptyCard: {
     backgroundColor: '#FFFFFF',
@@ -235,7 +206,7 @@ const styles = StyleSheet.create({
     padding: 24,
     alignItems: 'center',
     borderWidth: 1,
-    borderColor: '#E8EEF5',
+    borderColor: '#ECE7FB',
     gap: 8,
     width: '100%',
   },
@@ -244,12 +215,12 @@ const styles = StyleSheet.create({
     borderRadius: 20,
     padding: 16,
     borderWidth: 1,
-    borderColor: '#E8EEF5',
+    borderColor: '#ECE7FB',
     marginBottom: 14,
-    shadowColor: '#0F172A',
-    shadowOffset: { width: 0, height: 3 },
-    shadowOpacity: 0.04,
-    shadowRadius: 10,
+    shadowColor: '#6D28D9',
+    shadowOffset: { width: 0, height: 6 },
+    shadowOpacity: 0.08,
+    shadowRadius: 16,
     elevation: 2,
   },
   sectionHeaderRow: {
@@ -261,13 +232,13 @@ const styles = StyleSheet.create({
   sectionLabel: {
     fontSize: 15,
     fontWeight: '800',
-    color: '#0F172A',
+    color: '#1E1B4B',
   },
   countPill: {
     fontSize: 12,
     fontWeight: '700',
-    color: '#2563EB',
-    backgroundColor: '#EFF6FF',
+    color: '#7C3AED',
+    backgroundColor: '#F3EEFF',
     paddingHorizontal: 10,
     paddingVertical: 3,
     borderRadius: 999,
@@ -279,38 +250,38 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    backgroundColor: '#F8FAFC',
+    backgroundColor: '#FAF9FF',
     borderRadius: 15,
     padding: 14,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: '#E9E4F7',
   },
   modCode: {
     fontSize: 11,
     fontWeight: '700',
-    color: '#2563EB',
+    color: '#7C3AED',
   },
   modName: {
     fontSize: 15,
     fontWeight: '700',
-    color: '#0F172A',
+    color: '#1E1B4B',
     marginTop: 2,
   },
   emptyTitle: {
     fontSize: 18,
     fontWeight: '700',
-    color: '#0F172A',
+    color: '#1E1B4B',
   },
   emptySub: {
     fontSize: 13,
-    color: '#64748B',
+    color: '#6B6A8A',
     lineHeight: 20,
     textAlign: 'center',
   },
   premiumBtn: {
     flexDirection: 'row',
     gap: 8,
-    backgroundColor: '#0F172A',
+    backgroundColor: '#1E1B4B',
     borderRadius: 16,
     paddingVertical: 15,
     paddingHorizontal: 16,

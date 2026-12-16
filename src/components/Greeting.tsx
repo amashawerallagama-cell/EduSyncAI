@@ -13,16 +13,18 @@ export default function Greeting() {
 
 const styles = StyleSheet.create({
   greetingSection: {
-    marginVertical: 18,
+    marginTop: 18,
+    marginBottom: 4,
   },
   greetingTitle: {
     fontSize: 28,
     fontWeight: '800',
-    color: '#1E272C',
+    color: '#FFFFFF',
+    letterSpacing: -0.4,
   },
   greetingSubtitle: {
     fontSize: 15,
-    color: '#636E72',
+    color: 'rgba(255,255,255,0.85)',
     marginTop: 4,
   },
 });

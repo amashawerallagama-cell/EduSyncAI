@@ -36,7 +36,7 @@ export function TopActionBar({
           onPress={onPressNotifications}
           activeOpacity={0.8}
         >
-          <Ionicons name="notifications-outline" size={20} color="#0F172A" />
+          <Ionicons name="notifications-outline" size={20} color="#1E1B4B" />
           {unreadCount > 0 && <View style={styles.dot} />}
         </TouchableOpacity>
 
@@ -45,7 +45,7 @@ export function TopActionBar({
           onPress={() => router.push('/(tabs)/profile')}
           activeOpacity={0.8}
         >
-          <Ionicons name="person-outline" size={20} color="#0F172A" />
+          <Ionicons name="person-outline" size={20} color="#1E1B4B" />
         </TouchableOpacity>
 
         <TouchableOpacity
@@ -53,7 +53,7 @@ export function TopActionBar({
           onPress={() => router.push('/(tabs)/settings')}
           activeOpacity={0.8}
         >
-          <Ionicons name="settings-outline" size={20} color="#0F172A" />
+          <Ionicons name="settings-outline" size={20} color="#1E1B4B" />
         </TouchableOpacity>
       </View>
     </View>
@@ -67,8 +67,8 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     marginBottom: 14,
   },
-  title: { fontSize: 22, fontWeight: '800', color: '#0F172A' },
-  subtitle: { fontSize: 12, color: '#64748B', marginTop: 2 },
+  title: { fontSize: 22, fontWeight: '800', color: '#1E1B4B' },
+  subtitle: { fontSize: 12, color: '#6B6A8A', marginTop: 2 },
   actions: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   iconBtn: {
     width: 38,
@@ -76,7 +76,7 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     backgroundColor: '#FFFFFF',
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: '#E9E4F7',
     alignItems: 'center',
     justifyContent: 'center',
     position: 'relative',

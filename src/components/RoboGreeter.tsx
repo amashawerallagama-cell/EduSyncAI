@@ -59,6 +59,10 @@ export default function RoboGreeter() {
   const [waveAnim] = useState(() => new Animated.Value(0));
   const [floatAnim] = useState(() => new Animated.Value(0));
   const [bubbleAnim] = useState(() => new Animated.Value(1));
+  // Height of the tallest message, so the bubble never changes size (and the
+  // dashboard below it never jumps) when the greeting text changes.
+  const [messageHeights, setMessageHeights] = useState<Record<number, number>>({});
+  const reservedHeight = Math.max(0, ...Object.values(messageHeights));
 
   // Continuous Hi wave + gentle float animations
   useEffect(() => {
@@ -121,20 +125,18 @@ export default function RoboGreeter() {
   // Auto-cycle greeting message every 5.5 seconds
   useEffect(() => {
     const timer = setInterval(() => {
-      Animated.sequence([
-        Animated.timing(bubbleAnim, {
-          toValue: 0,
-          duration: 180,
-          useNativeDriver: true,
-        }),
+      Animated.timing(bubbleAnim, {
+        toValue: 0,
+        duration: 180,
+        useNativeDriver: true,
+      }).start(() => {
+        setIndex((prev) => (prev + 1) % greetings.length);
         Animated.timing(bubbleAnim, {
           toValue: 1,
           duration: 240,
           useNativeDriver: true,
-        }),
-      ]).start();
-
-      setIndex((prev) => (prev + 1) % greetings.length);
+        }).start();
+      });
     }, 5500);
 
     return () => clearInterval(timer);
@@ -214,7 +216,24 @@ export default function RoboGreeter() {
           <Text style={styles.bubbleTag}>{activeGreeting.tag}</Text>
           <Text style={styles.tapHint}>Tap to change</Text>
         </View>
-        <Text style={styles.bubbleText}>{activeGreeting.message}</Text>
+        <View style={{ minHeight: reservedHeight }}>
+          {/* Invisible copies of every message, measured to find the tallest one */}
+          {greetings.map((g, i) => (
+            <Text
+              key={i}
+              style={[styles.bubbleText, styles.measureText]}
+              accessibilityElementsHidden
+              importantForAccessibility="no-hide-descendants"
+              onLayout={(e) => {
+                const h = Math.ceil(e.nativeEvent.layout.height);
+                setMessageHeights((prev) => (prev[i] === h ? prev : { ...prev, [i]: h }));
+              }}
+            >
+              {g.message}
+            </Text>
+          ))}
+          <Text style={styles.bubbleText}>{activeGreeting.message}</Text>
+        </View>
       </Animated.View>
     </TouchableOpacity>
   );
@@ -235,20 +254,20 @@ const styles = StyleSheet.create({
   antennaStem: {
     width: 2.5,
     height: 7,
-    backgroundColor: '#64748B',
+    backgroundColor: 'rgba(255,255,255,0.8)',
   },
   antennaBulb: {
     width: 8,
     height: 8,
     borderRadius: 4,
-    backgroundColor: '#0984E3',
+    backgroundColor: '#FBCFE8',
     marginBottom: -1,
   },
   roboHead: {
     width: 48,
     height: 36,
     borderRadius: 14,
-    backgroundColor: '#0F172A',
+    backgroundColor: '#1E1B4B',
     justifyContent: 'center',
     alignItems: 'center',
     borderWidth: 2,
@@ -285,7 +304,7 @@ const styles = StyleSheet.create({
     width: 38,
     height: 24,
     borderRadius: 10,
-    backgroundColor: '#1E293B',
+    backgroundColor: '#2E2A5E',
     justifyContent: 'center',
     alignItems: 'center',
   },
@@ -296,12 +315,12 @@ const styles = StyleSheet.create({
   },
   bubble: {
     flex: 1,
-    backgroundColor: '#F0F9FF',
-    borderRadius: 16,
+    backgroundColor: '#FFFFFF',
+    borderRadius: 18,
     paddingVertical: 11,
     paddingHorizontal: 14,
     borderWidth: 1,
-    borderColor: '#BAE6FD',
+    borderColor: '#FFFFFF',
     position: 'relative',
   },
   bubblePointer: {
@@ -310,10 +329,10 @@ const styles = StyleSheet.create({
     top: 22,
     width: 12,
     height: 12,
-    backgroundColor: '#F0F9FF',
+    backgroundColor: '#FFFFFF',
     borderLeftWidth: 1,
     borderBottomWidth: 1,
-    borderColor: '#BAE6FD',
+    borderColor: '#FFFFFF',
     transform: [{ rotate: '45deg' }],
   },
   bubbleTopRow: {
@@ -325,18 +344,25 @@ const styles = StyleSheet.create({
   bubbleTag: {
     fontSize: 11,
     fontWeight: '800',
-    color: '#0284C7',
+    color: '#7C3AED',
     textTransform: 'uppercase',
     letterSpacing: 0.4,
   },
   tapHint: {
     fontSize: 10,
-    color: '#64748B',
+    color: '#6B6A8A',
+  },
+  measureText: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    top: 0,
+    opacity: 0,
   },
   bubbleText: {
     fontSize: 13,
     fontWeight: '600',
-    color: '#0F172A',
+    color: '#1E1B4B',
     lineHeight: 18,
   },
 });

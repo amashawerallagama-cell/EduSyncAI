@@ -131,7 +131,7 @@ export default function StreakCard() {
           </Text>
           <Text style={styles.streakSubtitle}>{subtitle}</Text>
         </View>
-        {loading && <ActivityIndicator size="small" color="#0984E3" />}
+        {loading && <ActivityIndicator size="small" color="#7C3AED" />}
       </View>
 
       <View style={styles.daysRow}>
@@ -168,8 +168,8 @@ const styles = StyleSheet.create({
     marginBottom: 16,
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.04,
-    shadowRadius: 10,
+    shadowOpacity: 0.08,
+    shadowRadius: 16,
     elevation: 2,
   },
   streakHeader: {
@@ -211,7 +211,7 @@ const styles = StyleSheet.create({
     marginBottom: 6,
   },
   dayCircleActive: {
-    backgroundColor: '#0984E3',
+    backgroundColor: '#7C3AED',
   },
   dayCircleInactive: {
     borderWidth: 1.5,

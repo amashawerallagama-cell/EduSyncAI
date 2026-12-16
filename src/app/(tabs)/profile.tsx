@@ -1,3 +1,6 @@
+import { EduSyncHeader } from '@/components/EduSyncHeader';
+import { DateField } from '@/components/ui/DateField';
+import { SearchableSelect } from '@/components/ui/SearchableSelect';
 import { Ionicons } from '@expo/vector-icons';
 import { Image } from 'expo-image';
 import * as ImagePicker from 'expo-image-picker';
@@ -376,27 +379,14 @@ export default function ProfileScreen() {
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
       >
-        {/* Top Bar with Back + Settings Shortcut */}
-        <View style={styles.topBar}>
-          <TouchableOpacity
-            style={styles.topIconBtn}
-            onPress={() => router.navigate('/(tabs)')}
-            activeOpacity={0.8}
-          >
-            <Ionicons name="arrow-back" size={20} color="#0F172A" />
-          </TouchableOpacity>
-          <Text style={styles.topTitle}>Student Profile</Text>
-          <TouchableOpacity
-            style={styles.topIconBtn}
-            onPress={() => router.navigate('/(tabs)/settings')}
-            activeOpacity={0.8}
-          >
-            <Ionicons name="settings-outline" size={20} color="#0F172A" />
-          </TouchableOpacity>
-        </View>
-
         {/* Hero Profile Card */}
-        <View style={styles.heroCard}>
+        <EduSyncHeader
+          title="Student Profile"
+          onBack={() => router.navigate('/(tabs)')}
+          backLabel="Home"
+          onPressSettings={() => router.navigate('/(tabs)/settings')}
+        >
+          <View style={styles.heroCard}>
           <TouchableOpacity
             style={styles.avatar}
             onPress={handleChangeProfilePhoto}
@@ -404,7 +394,7 @@ export default function ProfileScreen() {
             activeOpacity={0.85}
           >
             {savingPhoto ? (
-              <ActivityIndicator color="#2563EB" />
+              <ActivityIndicator color="#7C3AED" />
             ) : profilePhotoUri ? (
               <Image
                 source={{ uri: profilePhotoUri }}
@@ -412,7 +402,7 @@ export default function ProfileScreen() {
                 contentFit="cover"
               />
             ) : (
-              <Ionicons name="person" size={38} color="#2563EB" />
+              <Ionicons name="person" size={38} color="#7C3AED" />
             )}
             <View style={styles.cameraBadge}>
               <Ionicons name="camera" size={13} color="#FFFFFF" />
@@ -422,116 +412,63 @@ export default function ProfileScreen() {
             {user?.isAnonymous ? 'Guest Account' : user?.email || 'User'}
           </Text>
           <Text style={styles.photoHint}>Tap avatar to update profile photo</Text>
-        </View>
+          </View>
+        </EduSyncHeader>
 
         {/* Academic Profile Card */}
         <View style={styles.card}>
           <View style={styles.cardHeader}>
             <View style={styles.cardIconBadge}>
-              <Ionicons name="school-outline" size={18} color="#2563EB" />
+              <Ionicons name="school-outline" size={18} color="#7C3AED" />
             </View>
             <Text style={styles.cardTitle}>Academic Profile</Text>
           </View>
 
           {loadingProfile ? (
-            <ActivityIndicator color="#2563EB" style={{ marginVertical: 20 }} />
+            <ActivityIndicator color="#7C3AED" style={{ marginVertical: 20 }} />
           ) : (
             <>
               <Text style={styles.slotLabel}>University</Text>
-              <ScrollView
-                horizontal
-                showsHorizontalScrollIndicator={false}
-                style={styles.optionRow}
-              >
-                {UNIVERSITIES.map((item) => (
-                  <TouchableOpacity
-                    key={item}
-                    style={[
-                      styles.optionChip,
-                      university === item && styles.optionChipActive,
-                    ]}
-                    onPress={() => {
-                      setUniversity(item);
-                      const nextFaculties = getFacultiesByUniversity(item);
-                      const nextFaculty = nextFaculties[0] || 'Other Faculty';
-                      setFaculty(nextFaculty);
-                      setDepartment(
-                        getDepartmentsByFaculty(item, nextFaculty)[0] ||
-                          'Other Department'
-                      );
-                    }}
-                  >
-                    <Text
-                      style={[
-                        styles.optionChipText,
-                        university === item && styles.optionChipTextActive,
-                      ]}
-                    >
-                      {item}
-                    </Text>
-                  </TouchableOpacity>
-                ))}
-              </ScrollView>
+              <SearchableSelect
+                title="Select University"
+                value={university}
+                options={UNIVERSITIES}
+                searchPlaceholder="Search, e.g. Rajarata or RUSL"
+                onSelect={(item) => {
+                  setUniversity(item);
+                  const nextFaculties = getFacultiesByUniversity(item);
+                  const nextFaculty = nextFaculties[0] || 'Other Faculty';
+                  setFaculty(nextFaculty);
+                  setDepartment(
+                    getDepartmentsByFaculty(item, nextFaculty)[0] ||
+                      'Other Department'
+                  );
+                }}
+              />
 
               <Text style={styles.slotLabel}>Faculty</Text>
-              <ScrollView
-                horizontal
-                showsHorizontalScrollIndicator={false}
-                style={styles.optionRow}
-              >
-                {faculties.map((item) => (
-                  <TouchableOpacity
-                    key={item}
-                    style={[
-                      styles.optionChip,
-                      faculty === item && styles.optionChipActive,
-                    ]}
-                    onPress={() => {
-                      setFaculty(item);
-                      setDepartment(
-                        getDepartmentsByFaculty(university, item)[0] ||
-                          'Other Department'
-                      );
-                    }}
-                  >
-                    <Text
-                      style={[
-                        styles.optionChipText,
-                        faculty === item && styles.optionChipTextActive,
-                      ]}
-                    >
-                      {item}
-                    </Text>
-                  </TouchableOpacity>
-                ))}
-              </ScrollView>
+              <SearchableSelect
+                title="Select Faculty"
+                value={faculty}
+                options={faculties}
+                searchPlaceholder="Search, e.g. Management or FMS"
+                onSelect={(item) => {
+                  setFaculty(item);
+                  setDepartment(
+                    getDepartmentsByFaculty(university, item)[0] ||
+                      'Other Department'
+                  );
+                }}
+              />
 
               <Text style={styles.slotLabel}>Department</Text>
-              <ScrollView
-                horizontal
-                showsHorizontalScrollIndicator={false}
-                style={styles.optionRow}
-              >
-                {departments.map((item) => (
-                  <TouchableOpacity
-                    key={item}
-                    style={[
-                      styles.optionChip,
-                      department === item && styles.optionChipActive,
-                    ]}
-                    onPress={() => setDepartment(item)}
-                  >
-                    <Text
-                      style={[
-                        styles.optionChipText,
-                        department === item && styles.optionChipTextActive,
-                      ]}
-                    >
-                      {item}
-                    </Text>
-                  </TouchableOpacity>
-                ))}
-              </ScrollView>
+              <SearchableSelect
+                title="Select Department"
+                value={department}
+                options={departments}
+                searchPlaceholder="Search, e.g. Information Systems or IS"
+                onSelect={setDepartment}
+              />
 
               <View style={styles.profileInputRow}>
                 <View style={styles.profileInputFlex}>
@@ -557,12 +494,13 @@ export default function ProfileScreen() {
               <View style={styles.profileInputRow}>
                 <View style={styles.profileInputFlex}>
                   <Text style={styles.slotLabel}>Semester End</Text>
-                  <TextInput
+                  <DateField
                     style={styles.profileInput}
                     placeholder="YYYY-MM-DD"
-                    placeholderTextColor="#94A3B8"
+                    placeholderTextColor="#A3A1BF"
                     value={semesterEndDate}
-                    onChangeText={setSemesterEndDate}
+                    onChange={setSemesterEndDate}
+                    title="Semester end date"
                   />
                 </View>
                 <View style={styles.profileInputNarrow}>
@@ -581,8 +519,8 @@ export default function ProfileScreen() {
                 <Switch
                   value={manualExamMode}
                   onValueChange={setManualExamMode}
-                  trackColor={{ false: '#CBD5E1', true: '#93C5FD' }}
-                  thumbColor={manualExamMode ? '#2563EB' : '#F8FAFC'}
+                  trackColor={{ false: '#D6D1EC', true: '#C4B5FD' }}
+                  thumbColor={manualExamMode ? '#7C3AED' : '#FAF9FF'}
                 />
               </View>
 
@@ -609,7 +547,7 @@ export default function ProfileScreen() {
                 activeOpacity={0.85}
               >
                 {reloadingModules ? (
-                  <ActivityIndicator color="#2563EB" size="small" />
+                  <ActivityIndicator color="#7C3AED" size="small" />
                 ) : (
                   <Text style={styles.reloadButtonText}>
                     Reload Semester Modules
@@ -624,7 +562,7 @@ export default function ProfileScreen() {
         <View style={styles.card}>
           <View style={styles.cardHeader}>
             <View style={styles.cardIconBadge}>
-              <Ionicons name="notifications-outline" size={18} color="#2563EB" />
+              <Ionicons name="notifications-outline" size={18} color="#7C3AED" />
             </View>
             <Text style={styles.cardTitle}>Daily Study Reminders</Text>
           </View>
@@ -747,47 +685,23 @@ export default function ProfileScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#F4F7FB' },
+  container: { flex: 1, backgroundColor: '#F6F4FE' },
   scrollContent: {
     paddingHorizontal: 18,
     paddingTop: 16,
     paddingBottom: 34,
   },
-  topBar: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    marginBottom: 16,
-  },
-  topIconBtn: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    backgroundColor: '#FFFFFF',
-    borderWidth: 1,
-    borderColor: '#E8EEF5',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  topTitle: {
-    fontSize: 18,
-    fontWeight: '800',
-    color: '#0F172A',
-  },
   heroCard: {
     alignItems: 'center',
-    backgroundColor: '#FFFFFF',
-    borderRadius: 20,
-    padding: 20,
-    borderWidth: 1,
-    borderColor: '#E8EEF5',
-    marginBottom: 14,
+    marginTop: 14,
   },
   avatar: {
     width: 82,
     height: 82,
     borderRadius: 41,
-    backgroundColor: '#EFF6FF',
+    backgroundColor: '#FFFFFF',
+    borderWidth: 3,
+    borderColor: 'rgba(255,255,255,0.55)',
     justifyContent: 'center',
     alignItems: 'center',
     marginBottom: 10,
@@ -805,20 +719,20 @@ const styles = StyleSheet.create({
     width: 26,
     height: 26,
     borderRadius: 13,
-    backgroundColor: '#2563EB',
+    backgroundColor: '#EC4899',
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 2,
     borderColor: '#FFFFFF',
   },
-  email: { fontSize: 17, fontWeight: '800', color: '#0F172A' },
-  photoHint: { fontSize: 12, color: '#64748B', marginTop: 3 },
+  email: { fontSize: 17, fontWeight: '800', color: '#FFFFFF' },
+  photoHint: { fontSize: 12, color: 'rgba(255,255,255,0.8)', marginTop: 3 },
   card: {
     backgroundColor: '#FFFFFF',
     borderRadius: 20,
     padding: 16,
     borderWidth: 1,
-    borderColor: '#E8EEF5',
+    borderColor: '#ECE7FB',
     marginBottom: 14,
   },
   cardHeader: {
@@ -831,45 +745,32 @@ const styles = StyleSheet.create({
     width: 32,
     height: 32,
     borderRadius: 10,
-    backgroundColor: '#EFF6FF',
+    backgroundColor: '#F3EEFF',
     alignItems: 'center',
     justifyContent: 'center',
   },
   cardTitle: {
     fontSize: 16,
     fontWeight: '800',
-    color: '#0F172A',
+    color: '#1E1B4B',
   },
   cardSubtitle: {
     fontSize: 13,
-    color: '#64748B',
+    color: '#6B6A8A',
     lineHeight: 19,
     marginBottom: 14,
   },
-  optionRow: { flexDirection: 'row', marginBottom: 10 },
-  optionChip: {
-    paddingHorizontal: 13,
-    paddingVertical: 9,
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: '#E2E8F0',
-    backgroundColor: '#F8FAFC',
-    marginRight: 8,
-  },
-  optionChipActive: { backgroundColor: '#2563EB', borderColor: '#2563EB' },
-  optionChipText: { fontSize: 12, color: '#334155', fontWeight: '600' },
-  optionChipTextActive: { color: '#FFFFFF' },
   profileInputRow: { flexDirection: 'row', gap: 10, marginTop: 4 },
   profileInputFlex: { flex: 1 },
   profileInputNarrow: { width: 110 },
   profileInput: {
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: '#E9E4F7',
     borderRadius: 12,
-    backgroundColor: '#F8FAFC',
+    backgroundColor: '#FAF9FF',
     paddingHorizontal: 12,
     paddingVertical: 10,
-    color: '#0F172A',
+    color: '#1E1B4B',
     marginBottom: 8,
   },
   switchRow: {
@@ -883,12 +784,12 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     borderRadius: 14,
     borderWidth: 1,
-    borderColor: '#2563EB',
-    backgroundColor: '#EFF6FF',
+    borderColor: '#7C3AED',
+    backgroundColor: '#F3EEFF',
     paddingVertical: 12,
   },
   reloadButtonText: {
-    color: '#2563EB',
+    color: '#7C3AED',
     fontSize: 14,
     fontWeight: '700',
   },
@@ -896,7 +797,7 @@ const styles = StyleSheet.create({
   slotLabel: {
     fontSize: 13,
     fontWeight: '700',
-    color: '#0F172A',
+    color: '#1E1B4B',
     marginBottom: 8,
   },
   slotRow: {
@@ -908,19 +809,19 @@ const styles = StyleSheet.create({
     flex: 1,
     paddingVertical: 10,
     borderRadius: 12,
-    backgroundColor: '#F8FAFC',
+    backgroundColor: '#FAF9FF',
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: '#E9E4F7',
     alignItems: 'center',
   },
   slotChipActive: {
-    backgroundColor: '#2563EB',
-    borderColor: '#2563EB',
+    backgroundColor: '#7C3AED',
+    borderColor: '#7C3AED',
   },
   slotText: {
     fontSize: 12,
     fontWeight: '700',
-    color: '#334155',
+    color: '#3F3D68',
   },
   slotTextActive: {
     color: '#FFFFFF',
@@ -929,7 +830,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#2563EB',
+    backgroundColor: '#7C3AED',
     borderRadius: 14,
     paddingVertical: 13,
     marginBottom: 10,
@@ -947,15 +848,15 @@ const styles = StyleSheet.create({
     flex: 1,
     paddingVertical: 10,
     borderRadius: 12,
-    backgroundColor: '#F8FAFC',
+    backgroundColor: '#FAF9FF',
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: '#E9E4F7',
     alignItems: 'center',
   },
   testButtonText: {
     fontSize: 12,
     fontWeight: '700',
-    color: '#0F172A',
+    color: '#1E1B4B',
   },
   menuContainer: { marginTop: 6 },
   logoutButton: {

@@ -8,6 +8,10 @@ import { Platform } from 'react-native';
 import { auth } from '../firebaseConfig';
 
 const REMINDER_SETTINGS_KEY = '@edusync_reminder_settings_v1';
+const NOTIFICATION_CONSENT_KEY = '@edusync_notification_consent_v1';
+
+/** The user's answer to the in-app "allow notifications?" popup (per device). */
+export type NotificationConsent = 'granted' | 'denied';
 
 export interface ReminderScheduleSettings {
   morningHour: number;
@@ -26,7 +30,6 @@ export const DEFAULT_REMINDER_SETTINGS: ReminderScheduleSettings = {
 // App එක foreground එකේ තියෙද්දිත් notification banner පෙන්වීමට
 Notifications.setNotificationHandler({
   handleNotification: async () => ({
-    shouldShowAlert: true,
     shouldPlaySound: true,
     shouldSetBadge: false,
     shouldShowBanner: true,
@@ -128,7 +131,54 @@ export async function saveReminderSettings(
   await AsyncStorage.setItem(`${REMINDER_SETTINGS_KEY}:${uid}`, JSON.stringify(settings));
 }
 
+export async function getNotificationConsent(): Promise<NotificationConsent | null> {
+  try {
+    const raw = await AsyncStorage.getItem(NOTIFICATION_CONSENT_KEY);
+    return raw === 'granted' || raw === 'denied' ? raw : null;
+  } catch {
+    return null;
+  }
+}
+
+export async function setNotificationConsent(consent: NotificationConsent): Promise<void> {
+  await AsyncStorage.setItem(NOTIFICATION_CONSENT_KEY, consent);
+}
+
+/** Checks the OS permission without showing any prompt. */
+export async function hasNotificationPermission(): Promise<boolean> {
+  if (Platform.OS === 'web') return false;
+  const settings = await Notifications.getPermissionsAsync();
+  return (
+    settings.granted ||
+    settings.ios?.status === IosAuthorizationStatus.PROVISIONAL
+  );
+}
+
+/**
+ * Whether the app should show its own "allow notifications?" popup.
+ * Users who already granted the OS permission before this popup existed are
+ * migrated to 'granted' silently so they are not asked again.
+ */
+export async function shouldAskNotificationConsent(): Promise<boolean> {
+  if (Platform.OS === 'web') return false;
+  if ((await getNotificationConsent()) !== null) return false;
+  if (await hasNotificationPermission()) {
+    await setNotificationConsent('granted');
+    return false;
+  }
+  return true;
+}
+
+/** User declined: remember it and remove every scheduled reminder. */
+export async function disableStudyNotifications(): Promise<void> {
+  await setNotificationConsent('denied');
+  if (Platform.OS !== 'web') {
+    await Notifications.cancelAllScheduledNotificationsAsync();
+  }
+}
+
 export async function requestNotificationPermissions(): Promise<boolean> {
+  if (Platform.OS === 'web') return false;
   await ensureAndroidChannel();
 
   const settings = await Notifications.getPermissionsAsync();
@@ -157,6 +207,12 @@ export async function scheduleDailyStudyNotifications(options?: {
   eveningMinute?: number;
   featuredTopic?: string;
   uid?: string;
+  /**
+   * true (default): an explicit user action — may show the OS permission prompt.
+   * false: background sync — only schedules if the user already accepted the
+   * in-app popup and the OS permission is granted; never prompts.
+   */
+  promptIfNeeded?: boolean;
 }): Promise<boolean> {
   const uid = options?.uid || auth.currentUser?.uid || 'guest';
   const saved = await getSavedReminderSettings(uid);
@@ -170,9 +226,18 @@ export async function scheduleDailyStudyNotifications(options?: {
 
   await saveReminderSettings(resolvedSettings, uid);
 
-  const hasPermission = await requestNotificationPermissions();
-  if (!hasPermission) {
-    return false;
+  const promptIfNeeded = options?.promptIfNeeded ?? true;
+  if (!promptIfNeeded) {
+    const consent = await getNotificationConsent();
+    if (consent !== 'granted' || !(await hasNotificationPermission())) {
+      return false;
+    }
+  } else {
+    const hasPermission = await requestNotificationPermissions();
+    if (!hasPermission) {
+      return false;
+    }
+    await setNotificationConsent('granted');
   }
 
   await Notifications.cancelAllScheduledNotificationsAsync();
@@ -259,6 +324,7 @@ export async function sendTestStudyNotification(
 ): Promise<boolean> {
   const hasPermission = await requestNotificationPermissions();
   if (!hasPermission) return false;
+  await setNotificationConsent('granted');
 
   const studentName = getStudentFirstName();
   const body =

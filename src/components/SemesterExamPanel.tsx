@@ -31,6 +31,8 @@ import {
     updateModuleExamDate,
     updateModuleTopics,
 } from '../services/semesterService';
+import { DateField } from './ui/DateField';
+import { SearchableSelect } from './ui/SearchableSelect';
 
 interface Props {
   uid: string;
@@ -405,62 +407,44 @@ export default function SemesterExamPanel({
           <Text style={styles.cardTitle}>1. University & Semester Setup</Text>
 
         <Text style={styles.label}>University</Text>
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.chipRow}>
-          {UNIVERSITIES.map((u) => (
-            <TouchableOpacity
-              key={u}
-              style={[styles.chip, university === u && styles.chipActive]}
-              onPress={() => {
-                setUniversity(u);
-                const nextFaculties = getFacultiesByUniversity(u);
-                const nextFaculty = nextFaculties[0] || 'Other Faculty';
-                setFaculty(nextFaculty);
-                setDepartment(
-                  getDepartmentsByFaculty(u, nextFaculty)[0] || 'Other Department'
-                );
-              }}
-            >
-              <Text style={[styles.chipText, university === u && styles.chipTextActive]}>
-                {u}
-              </Text>
-            </TouchableOpacity>
-          ))}
-        </ScrollView>
+        <SearchableSelect
+          title="Select University"
+          value={university}
+          options={UNIVERSITIES}
+          searchPlaceholder="Search, e.g. Rajarata or RUSL"
+          onSelect={(u) => {
+            setUniversity(u);
+            const nextFaculties = getFacultiesByUniversity(u);
+            const nextFaculty = nextFaculties[0] || 'Other Faculty';
+            setFaculty(nextFaculty);
+            setDepartment(
+              getDepartmentsByFaculty(u, nextFaculty)[0] || 'Other Department'
+            );
+          }}
+        />
 
         <Text style={styles.label}>Faculty</Text>
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.chipRow}>
-          {faculties.map((f) => (
-            <TouchableOpacity
-              key={f}
-              style={[styles.chip, faculty === f && styles.chipActive]}
-              onPress={() => {
-                setFaculty(f);
-                setDepartment(
-                  getDepartmentsByFaculty(university, f)[0] || 'Other Department'
-                );
-              }}
-            >
-              <Text style={[styles.chipText, faculty === f && styles.chipTextActive]}>
-                {f}
-              </Text>
-            </TouchableOpacity>
-          ))}
-        </ScrollView>
+        <SearchableSelect
+          title="Select Faculty"
+          value={faculty}
+          options={faculties}
+          searchPlaceholder="Search, e.g. Management or FMS"
+          onSelect={(f) => {
+            setFaculty(f);
+            setDepartment(
+              getDepartmentsByFaculty(university, f)[0] || 'Other Department'
+            );
+          }}
+        />
 
         <Text style={styles.label}>Department</Text>
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.chipRow}>
-          {departments.map((d) => (
-            <TouchableOpacity
-              key={d}
-              style={[styles.chip, department === d && styles.chipActive]}
-              onPress={() => setDepartment(d)}
-            >
-              <Text style={[styles.chipText, department === d && styles.chipTextActive]}>
-                {d}
-              </Text>
-            </TouchableOpacity>
-          ))}
-        </ScrollView>
+        <SearchableSelect
+          title="Select Department"
+          value={department}
+          options={departments}
+          searchPlaceholder="Search, e.g. Information Systems or IS"
+          onSelect={setDepartment}
+        />
 
         <View style={styles.rowGap}>
           <View style={{ flex: 1 }}>
@@ -486,11 +470,12 @@ export default function SemesterExamPanel({
         <View style={styles.rowGap}>
           <View style={{ flex: 1 }}>
             <Text style={styles.label}>Semester End (YYYY-MM-DD)</Text>
-            <TextInput
+            <DateField
               style={styles.input}
               value={semesterEndDate}
-              onChangeText={setSemesterEndDate}
+              onChange={setSemesterEndDate}
               placeholder="2026-12-31"
+              title="Semester end date"
             />
           </View>
           <View style={{ width: 110 }}>
@@ -621,11 +606,12 @@ export default function SemesterExamPanel({
               value={editName}
               onChangeText={setEditName}
             />
-            <TextInput
+            <DateField
               style={styles.input}
               placeholder="Exam Date YYYY-MM-DD"
               value={editExamDate}
-              onChangeText={setEditExamDate}
+              onChange={setEditExamDate}
+              title="Exam date"
             />
             <TextInput
               style={styles.input}
@@ -669,11 +655,12 @@ export default function SemesterExamPanel({
               value={customName}
               onChangeText={setCustomName}
             />
-            <TextInput
+            <DateField
               style={styles.input}
               placeholder="Exam Date YYYY-MM-DD (optional)"
               value={customExamDate}
-              onChangeText={setCustomExamDate}
+              onChange={setCustomExamDate}
+              title="Exam date"
             />
             <TextInput
               style={styles.input}
@@ -743,10 +730,10 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     marginBottom: 10,
   },
-  normalBanner: { backgroundColor: '#1E293B' },
+  normalBanner: { backgroundColor: '#2E2A5E' },
   examBannerActive: { backgroundColor: '#7C2D12' },
   bannerTitle: { color: '#FFF', fontWeight: '800', fontSize: 15 },
-  bannerSub: { color: '#F8FAFC', fontSize: 12, marginTop: 3 },
+  bannerSub: { color: '#FAF9FF', fontSize: 12, marginTop: 3 },
   smallBtn: {
     backgroundColor: 'rgba(255,255,255,0.2)',
     paddingHorizontal: 10,
@@ -761,8 +748,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginBottom: 8,
   },
-  planLabel: { fontSize: 12, color: '#334155' },
-  upgradeLink: { fontSize: 12, color: '#2563EB', fontWeight: '700' },
+  planLabel: { fontSize: 12, color: '#3F3D68' },
+  upgradeLink: { fontSize: 12, color: '#7C3AED', fontWeight: '700' },
   card: {
     backgroundColor: '#FFFFFF',
     borderRadius: 12,
@@ -770,33 +757,22 @@ const styles = StyleSheet.create({
     marginBottom: 14,
     elevation: 2,
   },
-  cardTitle: { fontSize: 16, fontWeight: '700', color: '#0F172A', marginBottom: 10 },
-  label: { fontSize: 12, fontWeight: '600', color: '#475569', marginBottom: 5, marginTop: 6 },
-  chipRow: { flexDirection: 'row', marginBottom: 4 },
-  chip: {
-    backgroundColor: '#F1F5F9',
-    paddingHorizontal: 12,
-    paddingVertical: 7,
-    borderRadius: 20,
-    marginRight: 8,
-  },
-  chipActive: { backgroundColor: '#2563EB' },
-  chipText: { fontSize: 12, color: '#334155' },
-  chipTextActive: { color: '#FFF', fontWeight: '700' },
+  cardTitle: { fontSize: 16, fontWeight: '700', color: '#1E1B4B', marginBottom: 10 },
+  label: { fontSize: 12, fontWeight: '600', color: '#4B4870', marginBottom: 5, marginTop: 6 },
   rowGap: { flexDirection: 'row', gap: 10, alignItems: 'center', marginTop: 8 },
   rowGapSmall: { flexDirection: 'row', gap: 8, marginVertical: 6 },
   input: {
     borderWidth: 1,
-    borderColor: '#CBD5E1',
+    borderColor: '#D6D1EC',
     borderRadius: 8,
     paddingHorizontal: 10,
     paddingVertical: 8,
     fontSize: 13,
     marginBottom: 8,
-    backgroundColor: '#F8FAFC',
+    backgroundColor: '#FAF9FF',
   },
   primaryBtn: {
-    backgroundColor: '#2563EB',
+    backgroundColor: '#7C3AED',
     paddingVertical: 11,
     paddingHorizontal: 14,
     borderRadius: 8,
@@ -804,41 +780,41 @@ const styles = StyleSheet.create({
   },
   primaryBtnText: { color: '#FFF', fontWeight: '700', fontSize: 13 },
   secondaryBtn: {
-    backgroundColor: '#E2E8F0',
+    backgroundColor: '#E9E4F7',
     paddingVertical: 11,
     paddingHorizontal: 14,
     borderRadius: 8,
     alignItems: 'center',
   },
-  secondaryBtnText: { color: '#1E293B', fontWeight: '700', fontSize: 13 },
+  secondaryBtnText: { color: '#2E2A5E', fontWeight: '700', fontSize: 13 },
   moduleBox: {
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: '#E9E4F7',
     borderRadius: 10,
     padding: 10,
     marginBottom: 10,
-    backgroundColor: '#F8FAFC',
+    backgroundColor: '#FAF9FF',
   },
-  moduleTitle: { fontWeight: '700', fontSize: 14, color: '#0F172A', flex: 1 },
+  moduleTitle: { fontWeight: '700', fontSize: 14, color: '#1E1B4B', flex: 1 },
   progressBadge: {
-    backgroundColor: '#DBEAFE',
-    color: '#1D4ED8',
+    backgroundColor: '#EDE4FF',
+    color: '#6D28D9',
     fontWeight: '700',
     paddingHorizontal: 8,
     paddingVertical: 2,
     borderRadius: 12,
     fontSize: 12,
   },
-  metaText: { fontSize: 12, color: '#64748B', marginTop: 2 },
+  metaText: { fontSize: 12, color: '#6B6A8A', marginTop: 2 },
   editModuleButton: {
     alignSelf: 'flex-start',
     marginTop: 6,
-    backgroundColor: '#DBEAFE',
+    backgroundColor: '#EDE4FF',
     paddingHorizontal: 8,
     paddingVertical: 5,
     borderRadius: 6,
   },
-  editModuleButtonText: { fontSize: 11, fontWeight: '700', color: '#1D4ED8' },
+  editModuleButtonText: { fontSize: 11, fontWeight: '700', color: '#6D28D9' },
   deleteModuleButton: {
     alignSelf: 'flex-start',
     marginTop: 6,
@@ -849,19 +825,19 @@ const styles = StyleSheet.create({
   },
   deleteModuleButtonText: { fontSize: 11, fontWeight: '700', color: '#DC2626' },
   miniChip: {
-    backgroundColor: '#E2E8F0',
+    backgroundColor: '#E9E4F7',
     paddingHorizontal: 8,
     paddingVertical: 4,
     borderRadius: 6,
   },
-  miniChipText: { fontSize: 11, fontWeight: '600', color: '#1E293B' },
+  miniChipText: { fontSize: 11, fontWeight: '600', color: '#2E2A5E' },
   topicRow: { flexDirection: 'row', alignItems: 'center', paddingVertical: 4 },
-  topicCheck: { fontSize: 15, marginRight: 8, color: '#2563EB' },
-  topicText: { fontSize: 13, color: '#1E293B', flex: 1 },
-  topicCompleted: { textDecorationLine: 'line-through', color: '#64748B' },
-  mutedText: { fontSize: 13, color: '#64748B' },
-  priceTag: { fontSize: 18, fontWeight: '800', color: '#0F172A', marginVertical: 10 },
-  cancelText: { textAlign: 'center', color: '#64748B', marginTop: 4, fontSize: 13 },
+  topicCheck: { fontSize: 15, marginRight: 8, color: '#7C3AED' },
+  topicText: { fontSize: 13, color: '#2E2A5E', flex: 1 },
+  topicCompleted: { textDecorationLine: 'line-through', color: '#6B6A8A' },
+  mutedText: { fontSize: 13, color: '#6B6A8A' },
+  priceTag: { fontSize: 18, fontWeight: '800', color: '#1E1B4B', marginVertical: 10 },
+  cancelText: { textAlign: 'center', color: '#6B6A8A', marginTop: 4, fontSize: 13 },
   modalBackdrop: {
     flex: 1,
     backgroundColor: 'rgba(0,0,0,0.5)',

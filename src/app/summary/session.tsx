@@ -1,3 +1,5 @@
+import { LinearGradient } from 'expo-linear-gradient';
+import { DecorBlobs } from '@/components/ui/DecorBlobs';
 import { Ionicons } from '@expo/vector-icons';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { onAuthStateChanged } from 'firebase/auth';
@@ -80,7 +82,7 @@ export default function LessonSummarySessionScreen() {
   if (loading) {
     return (
       <View style={styles.center}>
-        <ActivityIndicator size="large" color="#2563EB" />
+        <ActivityIndicator size="large" color="#7C3AED" />
       </View>
     );
   }
@@ -96,7 +98,7 @@ export default function LessonSummarySessionScreen() {
           onPress={() => router.back()}
           activeOpacity={0.8}
         >
-          <Ionicons name="arrow-back" size={20} color="#0F172A" />
+          <Ionicons name="arrow-back" size={20} color="#1E1B4B" />
           <Text style={styles.backText}>Lessons</Text>
         </TouchableOpacity>
 
@@ -107,12 +109,18 @@ export default function LessonSummarySessionScreen() {
         )}
       </View>
 
-      <View style={styles.headerCard}>
-        <Text style={styles.codeText}>
+      <LinearGradient
+        colors={['#059669', '#10B981', '#06B6D4']}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 1, y: 1 }}
+        style={styles.headerCard}
+      >
+        <DecorBlobs />
+        <Text style={[styles.codeText, styles.onGradCode]}>
           {currentModule?.code || params.moduleCode || 'Module'}
         </Text>
-        <Text style={styles.lessonHeading}>{lessonTitle}</Text>
-      </View>
+        <Text style={[styles.lessonHeading, styles.onGradTitle]}>{lessonTitle}</Text>
+      </LinearGradient>
 
       <View style={styles.sectionCard}>
         {resolvedSummary ? (
@@ -133,14 +141,14 @@ const styles = StyleSheet.create({
     padding: 18,
     paddingTop: 46,
     paddingBottom: 34,
-    backgroundColor: '#F4F7FB',
+    backgroundColor: '#F6F4FE',
     flexGrow: 1,
   },
   center: {
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    backgroundColor: '#F4F7FB',
+    backgroundColor: '#F6F4FE',
   },
   topBar: {
     flexDirection: 'row',
@@ -155,14 +163,14 @@ const styles = StyleSheet.create({
     backgroundColor: '#FFFFFF',
     paddingHorizontal: 12,
     paddingVertical: 8,
-    borderRadius: 12,
+    borderRadius: 999,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: '#DDD0FE',
   },
   backText: {
     fontSize: 13,
     fontWeight: '700',
-    color: '#0F172A',
+    color: '#1E1B4B',
   },
   readyChip: {
     backgroundColor: '#DCFCE7',
@@ -176,22 +184,41 @@ const styles = StyleSheet.create({
     color: '#15803D',
   },
   headerCard: {
-    backgroundColor: '#FFFFFF',
-    borderRadius: 16,
-    padding: 16,
-    borderWidth: 1,
-    borderColor: '#E2E8F0',
-    marginBottom: 14,
+    borderRadius: 26,
+    padding: 20,
+    paddingVertical: 22,
+    marginBottom: 16,
+    overflow: 'hidden',
+  },
+  onGradCode: {
+    color: 'rgba(255,255,255,0.9)',
+    alignSelf: 'flex-start',
+    backgroundColor: 'rgba(255,255,255,0.2)',
+    paddingHorizontal: 10,
+    paddingVertical: 3,
+    borderRadius: 999,
+    overflow: 'hidden',
+    letterSpacing: 0.4,
+  },
+  onGradTitle: {
+    color: '#FFFFFF',
+    fontSize: 22,
+    fontWeight: '900',
+    marginTop: 8,
+    letterSpacing: -0.3,
+  },
+  onGradSub: {
+    color: 'rgba(255,255,255,0.88)',
   },
   codeText: {
     fontSize: 12,
     fontWeight: '700',
-    color: '#2563EB',
+    color: '#7C3AED',
   },
   lessonHeading: {
     fontSize: 18,
     fontWeight: '800',
-    color: '#0F172A',
+    color: '#1E1B4B',
     marginTop: 2,
   },
   sectionCard: {
@@ -199,16 +226,16 @@ const styles = StyleSheet.create({
     borderRadius: 20,
     padding: 18,
     borderWidth: 1,
-    borderColor: '#E8EEF5',
+    borderColor: '#ECE7FB',
   },
   summaryText: {
     fontSize: 15,
     lineHeight: 24,
-    color: '#334155',
+    color: '#3F3D68',
   },
   emptySub: {
     fontSize: 13,
-    color: '#64748B',
+    color: '#6B6A8A',
     lineHeight: 20,
     textAlign: 'center',
   },

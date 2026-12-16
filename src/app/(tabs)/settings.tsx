@@ -1,3 +1,5 @@
+import { EduSyncHeader } from '@/components/EduSyncHeader';
+import { DateField, parseIsoDate } from '@/components/ui/DateField';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { onAuthStateChanged, signOut, User } from 'firebase/auth';
@@ -17,8 +19,11 @@ import {
 } from 'react-native';
 import { auth, db } from '../../firebaseConfig';
 import {
+  StudentModule,
+  getUserModules,
   setUserPlanStatus,
   updateExamModeSettings,
+  updateModuleExamDate,
 } from '../../services/semesterService';
 
 export default function SettingsScreen() {
@@ -30,6 +35,9 @@ export default function SettingsScreen() {
   const [semesterEndDate, setSemesterEndDate] = useState('');
   const [manualExamMode, setManualExamMode] = useState(false);
   const [plan, setPlan] = useState<'free' | 'pro_semester'>('free');
+  const [modules, setModules] = useState<StudentModule[]>([]);
+  const [examDates, setExamDates] = useState<Record<string, string>>({});
+  const [savingExamDates, setSavingExamDates] = useState(false);
 
   useEffect(
     () =>
@@ -40,6 +48,8 @@ export default function SettingsScreen() {
         setSemesterEndDate('');
         setManualExamMode(false);
         setPlan('free');
+        setModules([]);
+        setExamDates({});
       }),
     []
   );
@@ -53,7 +63,17 @@ export default function SettingsScreen() {
 
     (async () => {
       try {
-        const snap = await getDoc(doc(db, 'users', user.uid));
+        const [snap, moduleList] = await Promise.all([
+          getDoc(doc(db, 'users', user.uid)),
+          getUserModules(user.uid),
+        ]);
+        if (!cancelled) {
+          const sorted = [...moduleList].sort((a, b) => a.code.localeCompare(b.code));
+          setModules(sorted);
+          setExamDates(
+            Object.fromEntries(sorted.map((m) => [m.id, m.examDate || '']))
+          );
+        }
         if (!cancelled && snap.exists()) {
           const data = snap.data();
           setExamTriggerDays(String(data.examTriggerDays ?? 14));
@@ -80,6 +100,10 @@ export default function SettingsScreen() {
 
   const handleSave = async () => {
     if (!user?.uid) return;
+    if (semesterEndDate.trim() && !parseIsoDate(semesterEndDate)) {
+      Alert.alert('Invalid Date', 'Semester end date must be in YYYY-MM-DD format.');
+      return;
+    }
     try {
       setSaving(true);
       await updateExamModeSettings(user.uid, {
@@ -95,6 +119,46 @@ export default function SettingsScreen() {
       Alert.alert('Save Failed', error.message || 'Could not save settings.');
     } finally {
       setSaving(false);
+    }
+  };
+
+  const handleSaveExamDates = async () => {
+    if (!user?.uid) return;
+    const invalid = modules.find(
+      (m) => (examDates[m.id] || '').trim() && !parseIsoDate(examDates[m.id])
+    );
+    if (invalid) {
+      Alert.alert(
+        'Invalid Date',
+        `${invalid.code} exam date must be in YYYY-MM-DD format.`
+      );
+      return;
+    }
+    const changed = modules.filter(
+      (m) => (examDates[m.id] || '').trim() !== (m.examDate || '')
+    );
+    if (changed.length === 0) {
+      Alert.alert('No Changes', 'Exam dates are already up to date.');
+      return;
+    }
+    try {
+      setSavingExamDates(true);
+      await Promise.all(
+        changed.map((m) =>
+          updateModuleExamDate(user.uid, m.id, examDates[m.id].trim() || null)
+        )
+      );
+      setModules((prev) =>
+        prev.map((m) => ({ ...m, examDate: (examDates[m.id] || '').trim() || null }))
+      );
+      Alert.alert(
+        'Exam Dates Saved',
+        `${changed.length} exam date${changed.length === 1 ? '' : 's'} updated.`
+      );
+    } catch (error: any) {
+      Alert.alert('Save Failed', error.message || 'Could not save exam dates.');
+    } finally {
+      setSavingExamDates(false);
     }
   };
 
@@ -128,26 +192,17 @@ export default function SettingsScreen() {
         contentContainerStyle={styles.content}
         showsVerticalScrollIndicator={false}
       >
-        <View style={styles.topBar}>
-          <TouchableOpacity
-            style={styles.topIconBtn}
-            onPress={() => router.navigate('/(tabs)')}
-            activeOpacity={0.8}
-          >
-            <Ionicons name="arrow-back" size={20} color="#0F172A" />
-          </TouchableOpacity>
-          <Text style={styles.title}>Settings</Text>
-          <TouchableOpacity
-            style={styles.topIconBtn}
-            onPress={() => router.navigate('/(tabs)/profile')}
-            activeOpacity={0.8}
-          >
-            <Ionicons name="person-outline" size={20} color="#0F172A" />
-          </TouchableOpacity>
-        </View>
+        <EduSyncHeader
+          title="Settings"
+          subtitle="Tune exam alerts, semester dates & your account"
+          onBack={() => router.navigate('/(tabs)')}
+          backLabel="Home"
+          onPressProfile={() => router.navigate('/(tabs)/profile')}
+          colors={['#1E1B4B', '#4F46E5', '#7C3AED']}
+        />
 
         {loading ? (
-          <ActivityIndicator color="#2563EB" style={{ marginTop: 30 }} />
+          <ActivityIndicator color="#7C3AED" style={{ marginTop: 30 }} />
         ) : (
           <>
             <View style={styles.card}>
@@ -162,12 +217,13 @@ export default function SettingsScreen() {
               />
 
               <Text style={styles.label}>Semester End Date (YYYY-MM-DD)</Text>
-              <TextInput
+              <DateField
                 style={styles.input}
                 placeholder="2027-05-30"
-                placeholderTextColor="#94A3B8"
+                placeholderTextColor="#A3A1BF"
                 value={semesterEndDate}
-                onChangeText={setSemesterEndDate}
+                onChange={setSemesterEndDate}
+                title="Semester end date"
               />
 
               <View style={styles.switchRow}>
@@ -180,8 +236,8 @@ export default function SettingsScreen() {
                 <Switch
                   value={manualExamMode}
                   onValueChange={setManualExamMode}
-                  trackColor={{ false: '#CBD5E1', true: '#93C5FD' }}
-                  thumbColor={manualExamMode ? '#2563EB' : '#F8FAFC'}
+                  trackColor={{ false: '#D6D1EC', true: '#C4B5FD' }}
+                  thumbColor={manualExamMode ? '#7C3AED' : '#FAF9FF'}
                 />
               </View>
 
@@ -200,12 +256,54 @@ export default function SettingsScreen() {
             </View>
 
             <View style={styles.card}>
+              <Text style={styles.cardTitle}>Exam Dates</Text>
+              {modules.length === 0 ? (
+                <Text style={styles.switchSubtitle}>
+                  No modules yet. Add modules from the Semester screen to set
+                  their exam dates.
+                </Text>
+              ) : (
+                <>
+                  {modules.map((m) => (
+                    <View key={m.id} style={styles.examRow}>
+                      <Text style={styles.label} numberOfLines={1}>
+                        {m.code} · {m.name}
+                      </Text>
+                      <DateField
+                        style={styles.input}
+                        placeholder="YYYY-MM-DD (not set)"
+                        placeholderTextColor="#A3A1BF"
+                        value={examDates[m.id] || ''}
+                        onChange={(val) =>
+                          setExamDates((prev) => ({ ...prev, [m.id]: val }))
+                        }
+                        title={`${m.code} exam date`}
+                      />
+                    </View>
+                  ))}
+                  <TouchableOpacity
+                    style={[styles.primaryButton, { marginTop: 14 }]}
+                    onPress={handleSaveExamDates}
+                    disabled={savingExamDates}
+                    activeOpacity={0.85}
+                  >
+                    {savingExamDates ? (
+                      <ActivityIndicator color="#FFFFFF" size="small" />
+                    ) : (
+                      <Text style={styles.primaryButtonText}>Save Exam Dates</Text>
+                    )}
+                  </TouchableOpacity>
+                </>
+              )}
+            </View>
+
+            <View style={styles.card}>
               <Text style={styles.cardTitle}>Account Plan</Text>
               <View style={styles.planBadge}>
                 <Ionicons
                   name={plan === 'pro_semester' ? 'ribbon' : 'leaf-outline'}
                   size={18}
-                  color={plan === 'pro_semester' ? '#F59E0B' : '#2563EB'}
+                  color={plan === 'pro_semester' ? '#F59E0B' : '#7C3AED'}
                 />
                 <Text style={styles.planText}>
                   {plan === 'pro_semester' ? 'Semester Pass' : 'Free Plan'}
@@ -251,65 +349,54 @@ export default function SettingsScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#F4F7FB' },
+  container: { flex: 1, backgroundColor: '#F6F4FE' },
   content: { padding: 20, paddingBottom: 40 },
-  topBar: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    marginBottom: 18,
-  },
-  topIconBtn: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    backgroundColor: '#FFFFFF',
-    borderWidth: 1,
-    borderColor: '#E8EEF5',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  title: { fontSize: 22, fontWeight: '800', color: '#0F172A' },
   card: {
     backgroundColor: '#FFFFFF',
-    borderRadius: 20,
+    borderRadius: 22,
     padding: 16,
     marginBottom: 14,
     borderWidth: 1,
-    borderColor: '#E8EEF5',
+    borderColor: '#ECE7FB',
+    shadowColor: '#6D28D9',
+    shadowOffset: { width: 0, height: 6 },
+    shadowOpacity: 0.08,
+    shadowRadius: 16,
+    elevation: 3,
   },
   cardTitle: {
     fontSize: 17,
     fontWeight: '800',
-    color: '#0F172A',
+    color: '#1E1B4B',
     marginBottom: 12,
   },
   label: {
     fontSize: 12,
     fontWeight: '700',
-    color: '#475569',
+    color: '#4B4870',
     marginTop: 8,
     marginBottom: 6,
   },
   input: {
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: '#E9E4F7',
     borderRadius: 12,
     paddingHorizontal: 12,
     paddingVertical: 10,
-    backgroundColor: '#F8FAFC',
-    color: '#0F172A',
+    backgroundColor: '#FAF9FF',
+    color: '#1E1B4B',
   },
+  examRow: { marginBottom: 4 },
   switchRow: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
     marginVertical: 14,
   },
-  switchTitle: { fontSize: 14, fontWeight: '700', color: '#0F172A' },
-  switchSubtitle: { fontSize: 12, color: '#64748B', marginTop: 3 },
+  switchTitle: { fontSize: 14, fontWeight: '700', color: '#1E1B4B' },
+  switchSubtitle: { fontSize: 12, color: '#6B6A8A', marginTop: 3 },
   primaryButton: {
-    backgroundColor: '#2563EB',
+    backgroundColor: '#7C3AED',
     borderRadius: 12,
     paddingVertical: 12,
     alignItems: 'center',
@@ -321,7 +408,7 @@ const styles = StyleSheet.create({
     gap: 8,
     marginBottom: 12,
   },
-  planText: { fontSize: 15, fontWeight: '800', color: '#0F172A' },
+  planText: { fontSize: 15, fontWeight: '800', color: '#1E1B4B' },
   proButton: {
     backgroundColor: '#F59E0B',
     borderRadius: 12,
@@ -331,12 +418,12 @@ const styles = StyleSheet.create({
   proButtonText: { color: '#FFFFFF', fontWeight: '800' },
   secondaryButton: {
     borderWidth: 1,
-    borderColor: '#CBD5E1',
+    borderColor: '#D6D1EC',
     borderRadius: 12,
     paddingVertical: 12,
     alignItems: 'center',
   },
-  secondaryButtonText: { color: '#334155', fontWeight: '700' },
+  secondaryButtonText: { color: '#3F3D68', fontWeight: '700' },
   signOutButton: {
     flexDirection: 'row',
     alignItems: 'center',

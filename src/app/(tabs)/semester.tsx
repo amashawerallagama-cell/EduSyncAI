@@ -6,7 +6,7 @@ export default function SemesterScreen() {
   const uid = auth.currentUser?.uid;
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: '#F1F5F9' }}>
+    <SafeAreaView style={{ flex: 1, backgroundColor: '#F3F0FB' }}>
       {uid ? (
         <SemesterExamPanel uid={uid} />
       ) : (

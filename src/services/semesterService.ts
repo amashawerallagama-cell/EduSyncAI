@@ -1,3 +1,4 @@
+import { isClaudeConfigured, suggestSemesterModules } from './aiStudyGenerator';
 import {
   collection,
   deleteDoc,
@@ -106,7 +107,9 @@ export async function updateSemesterProfile(
       university: profile.university.trim(),
       faculty: profile.faculty.trim(),
       department: profile.department.trim(),
-      degree: profile.degree?.trim() ?? '',
+      // Only write the degree when the caller knows it, so screens without a
+      // degree picker (Profile, Semester panel) don't erase the signup choice.
+      ...(profile.degree !== undefined ? { degree: profile.degree.trim() } : {}),
       year: profile.year,
       semester: profile.semester,
       semesterStartDate: profile.semesterStartDate ?? null,
@@ -264,77 +267,28 @@ export function evaluateExamMode(
   };
 }
 
+/** Claude-powered module suggestions for a degree / year / semester. */
 export async function fetchModulesFromAI(
   profile: SemesterProfileInput
 ): Promise<AIModuleCandidate[]> {
-  const apiKey = process.env.EXPO_PUBLIC_AI_API_KEY;
-  if (!apiKey) {
-    throw new Error('Missing EXPO_PUBLIC_AI_API_KEY');
-  }
-
-  const program = profile.degree?.trim()
+  const department = profile.degree?.trim()
     ? `${profile.degree.trim()} (${profile.department})`
     : profile.department;
 
-  const prompt = `Return ONLY a valid JSON array (no markdown, no explanation) of typical university modules for:
-University: ${profile.university}
-Faculty: ${profile.faculty}
-Degree / Department: ${program}
-Year: ${profile.year}
-Semester: ${profile.semester}
-
-Each element must have:
-{"code":"MOD101","name":"Module Name","credits":3,"topics":["Topic 1","Topic 2","Topic 3"]}`;
-
-  const response = await fetch('https://openrouter.ai/api/v1/chat/completions', {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      Authorization: `Bearer ${apiKey}`,
-    },
-    body: JSON.stringify({
-      model: 'openai/gpt-oss-120b:free',
-      messages: [
-        {
-          role: 'system',
-          content:
-            'You are a university curriculum assistant. Respond strictly with a JSON array.',
-        },
-        { role: 'user', content: prompt },
-      ],
-      temperature: 0.2,
-    }),
+  const modules = await suggestSemesterModules({
+    university: profile.university,
+    faculty: profile.faculty,
+    department,
+    year: profile.year,
+    semester: profile.semester,
   });
 
-  if (!response.ok) {
-    throw new Error(`AI module fetch failed (${response.status})`);
-  }
-
-  const data = await response.json();
-  const raw: string = data?.choices?.[0]?.message?.content ?? '[]';
-  const cleaned = raw.replace(/```json/gi, '').replace(/```/g, '').trim();
-  const parsed = JSON.parse(cleaned);
-
-  if (!Array.isArray(parsed)) return [];
-
-  return parsed
-    .filter(
-      (item) => item && typeof item.name === 'string' && item.name.trim().length > 0
-    )
-    .map((item, idx) => ({
-      code:
-        typeof item.code === 'string' && item.code.trim()
-          ? item.code.trim().toUpperCase()
-          : `MOD-${profile.year}${profile.semester}0${idx + 1}`,
-      name: item.name.trim(),
-      credits: typeof item.credits === 'number' ? item.credits : 3,
-      topics: Array.isArray(item.topics)
-        ? item.topics
-            .filter((t: unknown): t is string => typeof t === 'string')
-            .map((t: string) => t.trim())
-            .filter(Boolean)
-        : [],
-    }));
+  return modules.map((m) => ({
+    code: m.code,
+    name: m.name,
+    credits: m.credits,
+    topics: m.topics,
+  }));
 }
 
 export async function saveSemesterProfileAndSeedModules(
@@ -352,7 +306,7 @@ export async function saveSemesterProfileAndSeedModules(
       university: profile.university,
       faculty: profile.faculty,
       department: profile.department,
-      degree: profile.degree ?? '',
+      ...(profile.degree !== undefined ? { degree: profile.degree } : {}),
       year: profile.year,
       semester: profile.semester,
       semesterStartDate: profile.semesterStartDate ?? null,
@@ -377,23 +331,27 @@ export async function saveSemesterProfileAndSeedModules(
     );
   }
 
-  let candidates: AIModuleCandidate[] = [];
-  try {
-    candidates = await fetchModulesFromAI(profile);
-  } catch {
-    const matchedTemplates: CurriculumModuleTemplate[] = getMatchingModules(
-      profile.university,
-      profile.faculty,
-      profile.department,
-      profile.year,
-      profile.semester
-    );
-    candidates = matchedTemplates.map((tpl) => ({
-      code: tpl.code,
-      name: tpl.name,
-      credits: tpl.credits ?? 3,
-      topics: tpl.defaultTopics,
-    }));
+  // Official catalog first; ask Claude only when the catalog has no match.
+  const matchedTemplates: CurriculumModuleTemplate[] = getMatchingModules(
+    profile.university,
+    profile.faculty,
+    profile.department,
+    profile.year,
+    profile.semester
+  );
+  let candidates: AIModuleCandidate[] = matchedTemplates.map((tpl) => ({
+    code: tpl.code,
+    name: tpl.name,
+    credits: tpl.credits ?? 3,
+    topics: tpl.defaultTopics,
+  }));
+
+  if (candidates.length === 0 && isClaudeConfigured()) {
+    try {
+      candidates = await fetchModulesFromAI(profile);
+    } catch (err) {
+      console.warn('Claude module suggestion failed:', err);
+    }
   }
 
   const allowedCandidates = isPro

@@ -5,7 +5,7 @@ import {
   Alert,
   KeyboardAvoidingView,
   Platform,
-  SafeAreaView,
+  Pressable,
   ScrollView,
   StyleSheet,
   Text,
@@ -13,6 +13,11 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
+import { DecorBlobs } from '@/components/ui/DecorBlobs';
+import { GradientButton } from '@/components/ui/GradientButton';
+import { Brand, Gradients } from '@/constants/theme';
 
 interface AuthFormProps {
   email: string;
@@ -26,6 +31,12 @@ interface AuthFormProps {
   onForgotPassword?: () => void;
 }
 
+const FEATURE_CHIPS: { icon: React.ComponentProps<typeof Ionicons>['name']; label: string }[] = [
+  { icon: 'sparkles', label: 'AI Summaries' },
+  { icon: 'flash', label: 'Smart Quizzes' },
+  { icon: 'layers', label: 'Flashcards' },
+];
+
 export const AuthForm: React.FC<AuthFormProps> = ({
   email,
   setEmail,
@@ -37,238 +48,275 @@ export const AuthForm: React.FC<AuthFormProps> = ({
   onGuestLogin,
   onForgotPassword,
 }) => {
+  const insets = useSafeAreaInsets();
   const [showPassword, setShowPassword] = useState(false);
   const [rememberMe, setRememberMe] = useState(false);
+  const [focused, setFocused] = useState<'email' | 'password' | null>(null);
 
   const handleForgotPassword = () => {
     if (onForgotPassword) {
       onForgotPassword();
     } else {
       if (!email) {
-        Alert.alert('Reset Password', 'Apnar email address-ti prothom-e type korun.');
+        Alert.alert('Reset Password', 'Please enter your email address first.');
         return;
       }
-      Alert.alert('Reset Password', `${email} thikanay password reset link pathano hoyeche.`);
+      Alert.alert('Reset Password', `A password reset link has been sent to ${email}.`);
     }
   };
 
   return (
-    <SafeAreaView style={styles.container}>
+    <View style={styles.container}>
+      <LinearGradient
+        colors={Gradients.hero}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 1, y: 1 }}
+        style={StyleSheet.absoluteFill}
+      />
+      <DecorBlobs />
+
       <KeyboardAvoidingView
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
         style={{ flex: 1 }}
       >
         <ScrollView
-          contentContainerStyle={styles.scrollContent}
+          contentContainerStyle={[styles.scrollContent, { paddingTop: insets.top + 28 }]}
           showsVerticalScrollIndicator={false}
+          keyboardShouldPersistTaps="handled"
         >
-          {/* Header Section */}
+          {/* Hero */}
           <View style={styles.header}>
-            <View style={styles.logoContainer}>
-              <FontAwesome5 name="graduation-cap" size={42} color="#007AFF" />
+            <View style={styles.logoRing}>
+              <View style={styles.logoContainer}>
+                <FontAwesome5 name="graduation-cap" size={34} color={Brand.primary} />
+              </View>
             </View>
             <Text style={styles.appName}>
-              Edu<Text style={styles.appNameHighlight}>SyncAI</Text>
+              EduSync<Text style={styles.appNameHighlight}> AI</Text>
             </Text>
             <Text style={styles.tagline}>Learn smarter. Remember longer.</Text>
+
+            <View style={styles.chipRow}>
+              {FEATURE_CHIPS.map((chip) => (
+                <View key={chip.label} style={styles.chip}>
+                  <Ionicons name={chip.icon} size={12} color="#FFFFFF" />
+                  <Text style={styles.chipText}>{chip.label}</Text>
+                </View>
+              ))}
+            </View>
           </View>
 
-          {/* Email Input */}
-          <View style={styles.inputContainer}>
-            <Ionicons name="mail-outline" size={20} color="#8E8E93" style={styles.inputIcon} />
-            <TextInput
-              style={styles.input}
-              placeholder="Email address"
-              placeholderTextColor="#8E8E93"
-              value={email}
-              onChangeText={setEmail}
-              keyboardType="email-address"
-              autoCapitalize="none"
-              autoCorrect={false}
-            />
-          </View>
+          {/* Form sheet */}
+          <View style={[styles.sheet, { paddingBottom: Math.max(insets.bottom, 16) + 16 }]}>
+            <Text style={styles.sheetTitle}>
+              {isRegistering ? 'Create your account' : 'Welcome back 👋'}
+            </Text>
+            <Text style={styles.sheetSub}>
+              {isRegistering
+                ? 'Start your smarter study journey today.'
+                : 'Sign in to continue your study streak.'}
+            </Text>
 
-          {/* Password Input */}
-          <View style={styles.inputContainer}>
-            <Ionicons name="lock-closed-outline" size={20} color="#8E8E93" style={styles.inputIcon} />
-            <TextInput
-              style={styles.input}
-              placeholder="Password"
-              placeholderTextColor="#8E8E93"
-              value={password}
-              onChangeText={setPassword}
-              secureTextEntry={!showPassword}
-              autoCapitalize="none"
-            />
-            <TouchableOpacity onPress={() => setShowPassword(!showPassword)}>
-              <Ionicons
-                name={showPassword ? 'eye-outline' : 'eye-off-outline'}
-                size={20}
-                color="#8E8E93"
+            <View style={[styles.inputContainer, focused === 'email' && styles.inputFocused]}>
+              <View style={styles.inputIconWrap}>
+                <Ionicons name="mail" size={17} color={Brand.primary} />
+              </View>
+              <TextInput
+                style={styles.input}
+                placeholder="Email address"
+                placeholderTextColor="#A3A1BF"
+                value={email}
+                onChangeText={setEmail}
+                keyboardType="email-address"
+                autoCapitalize="none"
+                autoCorrect={false}
+                onFocus={() => setFocused('email')}
+                onBlur={() => setFocused(null)}
               />
-            </TouchableOpacity>
-          </View>
+            </View>
 
-          {/* Remember Me & Forgot Password */}
-          {!isRegistering && (
-            <View style={styles.rowBetween}>
-              <TouchableOpacity
-                style={styles.rememberMeRow}
-                onPress={() => setRememberMe(!rememberMe)}
-              >
+            <View style={[styles.inputContainer, focused === 'password' && styles.inputFocused]}>
+              <View style={styles.inputIconWrap}>
+                <Ionicons name="lock-closed" size={17} color={Brand.primary} />
+              </View>
+              <TextInput
+                style={styles.input}
+                placeholder="Password"
+                placeholderTextColor="#A3A1BF"
+                value={password}
+                onChangeText={setPassword}
+                secureTextEntry={!showPassword}
+                autoCapitalize="none"
+                onFocus={() => setFocused('password')}
+                onBlur={() => setFocused(null)}
+              />
+              <TouchableOpacity onPress={() => setShowPassword(!showPassword)} hitSlop={8}>
                 <Ionicons
-                  name={rememberMe ? 'checkbox' : 'square-outline'}
+                  name={showPassword ? 'eye-outline' : 'eye-off-outline'}
                   size={20}
-                  color={rememberMe ? '#007AFF' : '#8E8E93'}
+                  color={Brand.muted}
                 />
-                <Text style={styles.rememberText}>Remember me</Text>
-              </TouchableOpacity>
-
-              <TouchableOpacity onPress={handleForgotPassword}>
-                <Text style={styles.forgotText}>Forgot password?</Text>
               </TouchableOpacity>
             </View>
-          )}
 
-          {/* Main Action Button */}
-          <TouchableOpacity
-            style={styles.primaryButtonWrapper}
-            onPress={onAuth}
-            activeOpacity={0.8}
-          >
-            <LinearGradient
-              colors={['#00C6FF', '#7F00FF']}
-              start={{ x: 0, y: 0 }}
-              end={{ x: 1, y: 0 }}
-              style={styles.gradientButton}
-            >
-              <Text style={styles.primaryButtonText}>
-                {isRegistering ? 'Sign Up' : 'Sign In'}
-              </Text>
-            </LinearGradient>
-          </TouchableOpacity>
+            {!isRegistering && (
+              <View style={styles.rowBetween}>
+                <Pressable style={styles.rememberMeRow} onPress={() => setRememberMe(!rememberMe)}>
+                  <Ionicons
+                    name={rememberMe ? 'checkbox' : 'square-outline'}
+                    size={20}
+                    color={rememberMe ? Brand.primary : '#A3A1BF'}
+                  />
+                  <Text style={styles.rememberText}>Remember me</Text>
+                </Pressable>
 
-          {/* Divider */}
-          <View style={styles.dividerContainer}>
-            <View style={styles.dividerLine} />
-            <Text style={styles.dividerText}>or</Text>
-            <View style={styles.dividerLine} />
-          </View>
+                <TouchableOpacity onPress={handleForgotPassword}>
+                  <Text style={styles.forgotText}>Forgot password?</Text>
+                </TouchableOpacity>
+              </View>
+            )}
 
-          {/* Social Logins */}
-          <TouchableOpacity
-            style={styles.socialButton}
-            onPress={() => Alert.alert('Notice', 'Google Sign-In feature-ti shikghroi ashche.')}
-          >
-            <Ionicons name="logo-google" size={20} color="#DB4437" style={styles.socialIcon} />
-            <Text style={styles.socialButtonText}>Continue with Google</Text>
-          </TouchableOpacity>
+            <GradientButton
+              title={isRegistering ? 'Sign Up' : 'Sign In'}
+              onPress={onAuth}
+              right={<Ionicons name="arrow-forward" size={18} color="#FFFFFF" />}
+            />
 
-          <TouchableOpacity
-            style={styles.socialButton}
-            onPress={() => Alert.alert('Notice', 'Apple Sign-In feature-ti shikghroi ashche.')}
-          >
-            <Ionicons name="logo-apple" size={20} color="#000000" style={styles.socialIcon} />
-            <Text style={styles.socialButtonText}>Continue with Apple</Text>
-          </TouchableOpacity>
+            <View style={styles.dividerContainer}>
+              <View style={styles.dividerLine} />
+              <Text style={styles.dividerText}>or</Text>
+              <View style={styles.dividerLine} />
+            </View>
 
-          {/* Guest Login */}
-          <TouchableOpacity
-            style={[styles.socialButton, styles.guestButton]}
-            onPress={onGuestLogin}
-          >
-            <Ionicons name="person-outline" size={20} color="#34C759" style={styles.socialIcon} />
-            <Text style={[styles.socialButtonText, { color: '#34C759' }]}>
-              Continue as Guest
-            </Text>
-          </TouchableOpacity>
-
-          {/* Toggle Register / Sign-In */}
-          <View style={styles.footerRow}>
-            <Text style={styles.footerText}>
-              {isRegistering ? 'Already have an account? ' : "Don't have an account? "}
-            </Text>
-            <TouchableOpacity onPress={() => setIsRegistering(!isRegistering)}>
-              <Text style={styles.footerLink}>
-                {isRegistering ? 'Sign In' : 'Sign Up'}
-              </Text>
+            <TouchableOpacity style={styles.guestButton} onPress={onGuestLogin} activeOpacity={0.85}>
+              <LinearGradient
+                colors={['#ECFDF5', '#D1FAE5']}
+                start={{ x: 0, y: 0 }}
+                end={{ x: 1, y: 1 }}
+                style={styles.guestInner}
+              >
+                <Ionicons name="rocket-outline" size={19} color="#059669" />
+                <Text style={styles.guestText}>Explore as Guest</Text>
+              </LinearGradient>
             </TouchableOpacity>
+
+            <View style={styles.footerRow}>
+              <Text style={styles.footerText}>
+                {isRegistering ? 'Already have an account? ' : "Don't have an account? "}
+              </Text>
+              <TouchableOpacity onPress={() => setIsRegistering(!isRegistering)}>
+                <Text style={styles.footerLink}>{isRegistering ? 'Sign In' : 'Sign Up'}</Text>
+              </TouchableOpacity>
+            </View>
           </View>
         </ScrollView>
       </KeyboardAvoidingView>
-    </SafeAreaView>
+    </View>
   );
 };
 
 export default AuthForm;
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#FFFFFF' },
-  scrollContent: { paddingHorizontal: 24, paddingTop: 40, paddingBottom: 20 },
-  header: { alignItems: 'center', marginBottom: 36 },
+  container: { flex: 1, backgroundColor: '#3730A3' },
+  scrollContent: { flexGrow: 1 },
+  header: { alignItems: 'center', paddingHorizontal: 24, paddingBottom: 32 },
+  logoRing: {
+    width: 104,
+    height: 104,
+    borderRadius: 52,
+    backgroundColor: 'rgba(255,255,255,0.18)',
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.35)',
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: 18,
+  },
   logoContainer: {
     width: 80,
     height: 80,
     borderRadius: 40,
-    backgroundColor: '#F0F4FF',
+    backgroundColor: '#FFFFFF',
     justifyContent: 'center',
     alignItems: 'center',
-    marginBottom: 16,
+    shadowColor: '#1E1B4B',
+    shadowOffset: { width: 0, height: 10 },
+    shadowOpacity: 0.3,
+    shadowRadius: 18,
+    elevation: 10,
   },
-  appName: { fontSize: 32, fontWeight: '800', color: '#0A2540' },
-  appNameHighlight: { color: '#007AFF' },
-  tagline: { fontSize: 15, color: '#6B7280', marginTop: 6 },
+  appName: { fontSize: 34, fontWeight: '900', color: '#FFFFFF', letterSpacing: -0.5 },
+  appNameHighlight: { color: '#FBCFE8' },
+  tagline: { fontSize: 15, color: 'rgba(255,255,255,0.85)', marginTop: 6, fontWeight: '500' },
+  chipRow: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 8, marginTop: 18 },
+  chip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    paddingHorizontal: 11,
+    paddingVertical: 6,
+    borderRadius: 999,
+    backgroundColor: 'rgba(255,255,255,0.18)',
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.28)',
+  },
+  chipText: { color: '#FFFFFF', fontSize: 12, fontWeight: '700' },
+  sheet: {
+    flexGrow: 1,
+    backgroundColor: '#FFFFFF',
+    borderTopLeftRadius: 34,
+    borderTopRightRadius: 34,
+    paddingHorizontal: 24,
+    paddingTop: 30,
+  },
+  sheetTitle: { fontSize: 24, fontWeight: '900', color: Brand.ink },
+  sheetSub: { fontSize: 14, color: Brand.muted, marginTop: 4, marginBottom: 22 },
   inputContainer: {
     flexDirection: 'row',
     alignItems: 'center',
-    borderWidth: 1,
-    borderColor: '#E5E7EB',
-    borderRadius: 16,
-    paddingHorizontal: 16,
-    paddingVertical: 14,
-    marginBottom: 16,
-    backgroundColor: '#FAFAFA',
+    borderWidth: 1.5,
+    borderColor: Brand.border,
+    borderRadius: 18,
+    paddingHorizontal: 10,
+    paddingVertical: 8,
+    marginBottom: 14,
+    backgroundColor: '#FAF9FF',
   },
-  inputIcon: { marginRight: 12 },
-  input: { flex: 1, fontSize: 16, color: '#1F2937' },
+  inputFocused: { borderColor: Brand.primary, backgroundColor: '#FFFFFF' },
+  inputIconWrap: {
+    width: 36,
+    height: 36,
+    borderRadius: 12,
+    backgroundColor: Brand.primarySoft,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginRight: 10,
+  },
+  input: { flex: 1, fontSize: 16, color: Brand.ink, paddingVertical: 6 },
   rowBetween: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: 24,
+    marginBottom: 22,
+    marginTop: 2,
   },
   rememberMeRow: { flexDirection: 'row', alignItems: 'center' },
-  rememberText: { marginLeft: 8, fontSize: 14, color: '#4B5563' },
-  forgotText: { fontSize: 14, color: '#007AFF', fontWeight: '600' },
-  primaryButtonWrapper: {
-    borderRadius: 16,
-    overflow: 'hidden',
-    shadowColor: '#007AFF',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.25,
-    shadowRadius: 8,
-    elevation: 4,
-  },
-  gradientButton: { paddingVertical: 16, alignItems: 'center', justifyContent: 'center' },
-  primaryButtonText: { color: '#FFFFFF', fontSize: 17, fontWeight: '700' },
-  dividerContainer: { flexDirection: 'row', alignItems: 'center', marginVertical: 24 },
-  dividerLine: { flex: 1, height: 1, backgroundColor: '#E5E7EB' },
-  dividerText: { marginHorizontal: 16, fontSize: 14, color: '#9CA3AF' },
-  socialButton: {
+  rememberText: { marginLeft: 8, fontSize: 14, color: Brand.inkSoft },
+  forgotText: { fontSize: 14, color: Brand.primary, fontWeight: '700' },
+  dividerContainer: { flexDirection: 'row', alignItems: 'center', marginVertical: 22 },
+  dividerLine: { flex: 1, height: 1, backgroundColor: Brand.border },
+  dividerText: { marginHorizontal: 12, fontSize: 13, color: '#A3A1BF', fontWeight: '600' },
+  guestButton: { borderRadius: 16, overflow: 'hidden' },
+  guestInner: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    borderWidth: 1,
-    borderColor: '#E5E7EB',
-    borderRadius: 16,
+    gap: 8,
     paddingVertical: 14,
-    marginBottom: 12,
-    backgroundColor: '#FFFFFF',
+    borderRadius: 16,
   },
-  guestButton: { borderColor: '#D1FAE5', backgroundColor: '#ECFDF5' },
-  socialIcon: { marginRight: 10 },
-  socialButtonText: { fontSize: 15, fontWeight: '600', color: '#374151' },
-  footerRow: { flexDirection: 'row', justifyContent: 'center', marginTop: 20 },
-  footerText: { fontSize: 14, color: '#6B7280' },
-  footerLink: { fontSize: 14, color: '#007AFF', fontWeight: '700' },
+  guestText: { fontSize: 15, fontWeight: '800', color: '#047857' },
+  footerRow: { flexDirection: 'row', justifyContent: 'center', marginTop: 22 },
+  footerText: { fontSize: 14, color: Brand.muted },
+  footerLink: { fontSize: 14, color: Brand.primary, fontWeight: '800' },
 });

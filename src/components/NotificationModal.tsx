@@ -130,7 +130,7 @@ export default function NotificationModal({
           <View style={styles.sheetHeader}>
             <View style={styles.titleRow}>
               <View style={styles.iconBadge}>
-                <Ionicons name="notifications" size={20} color="#0984E3" />
+                <Ionicons name="notifications" size={20} color="#7C3AED" />
               </View>
               <View>
                 <Text style={styles.sheetTitle}>Study Notifications</Text>
@@ -145,13 +145,13 @@ export default function NotificationModal({
               onPress={onClose}
               activeOpacity={0.75}
             >
-              <Ionicons name="close" size={22} color="#334155" />
+              <Ionicons name="close" size={22} color="#3F3D68" />
             </TouchableOpacity>
           </View>
 
           {loading ? (
             <View style={styles.loaderBox}>
-              <ActivityIndicator size="large" color="#0984E3" />
+              <ActivityIndicator size="large" color="#7C3AED" />
             </View>
           ) : (
             <ScrollView
@@ -193,10 +193,10 @@ export default function NotificationModal({
                       disabled={rescheduling}
                     >
                       {rescheduling ? (
-                        <ActivityIndicator size="small" color="#0984E3" />
+                        <ActivityIndicator size="small" color="#7C3AED" />
                       ) : (
                         <>
-                          <Ionicons name="refresh" size={15} color="#0984E3" />
+                          <Ionicons name="refresh" size={15} color="#7C3AED" />
                           <Text style={styles.secondaryBtnText}>Sync Now</Text>
                         </>
                       )}
@@ -206,7 +206,7 @@ export default function NotificationModal({
                       style={styles.secondaryBtn}
                       onPress={handleGoToProfileSettings}
                     >
-                      <Ionicons name="time-outline" size={15} color="#0984E3" />
+                      <Ionicons name="time-outline" size={15} color="#7C3AED" />
                       <Text style={styles.secondaryBtnText}>Change Times</Text>
                     </TouchableOpacity>
                   </View>
@@ -257,7 +257,7 @@ export default function NotificationModal({
                   <Ionicons
                     name="calendar-clear-outline"
                     size={28}
-                    color="#94A3B8"
+                    color="#A3A1BF"
                   />
                   <Text style={styles.emptyQueueTitle}>
                     No upcoming reminders queued
@@ -280,7 +280,7 @@ export default function NotificationModal({
                       <Ionicons
                         name="alarm-outline"
                         size={18}
-                        color="#0984E3"
+                        color="#7C3AED"
                         style={{ marginTop: 2 }}
                       />
                       <View style={{ flex: 1 }}>
@@ -323,7 +323,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
     paddingBottom: 14,
     borderBottomWidth: 1,
-    borderBottomColor: '#F1F5F9',
+    borderBottomColor: '#F3F0FB',
   },
   titleRow: {
     flexDirection: 'row',
@@ -334,25 +334,25 @@ const styles = StyleSheet.create({
     width: 40,
     height: 40,
     borderRadius: 12,
-    backgroundColor: '#EFF6FF',
+    backgroundColor: '#F3EEFF',
     justifyContent: 'center',
     alignItems: 'center',
   },
   sheetTitle: {
     fontSize: 17,
     fontWeight: '800',
-    color: '#0F172A',
+    color: '#1E1B4B',
   },
   sheetSub: {
     fontSize: 12,
-    color: '#64748B',
+    color: '#6B6A8A',
     marginTop: 1,
   },
   closeBtn: {
     width: 36,
     height: 36,
     borderRadius: 18,
-    backgroundColor: '#F1F5F9',
+    backgroundColor: '#F3F0FB',
     justifyContent: 'center',
     alignItems: 'center',
   },
@@ -367,16 +367,16 @@ const styles = StyleSheet.create({
   sectionLabel: {
     fontSize: 11,
     fontWeight: '800',
-    color: '#64748B',
+    color: '#6B6A8A',
     letterSpacing: 0.7,
     marginBottom: 10,
   },
   scheduleSummaryCard: {
-    backgroundColor: '#F8FAFC',
+    backgroundColor: '#FAF9FF',
     borderRadius: 16,
     padding: 14,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: '#E9E4F7',
     marginBottom: 18,
   },
   timeRow: {
@@ -390,18 +390,18 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     padding: 12,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: '#E9E4F7',
     gap: 4,
   },
   timeBoxTitle: {
     fontSize: 12,
-    color: '#64748B',
+    color: '#6B6A8A',
     fontWeight: '600',
   },
   timeBoxValue: {
     fontSize: 15,
     fontWeight: '800',
-    color: '#0F172A',
+    color: '#1E1B4B',
   },
   actionLinksRow: {
     flexDirection: 'row',
@@ -413,14 +413,14 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 6,
-    backgroundColor: '#EFF6FF',
+    backgroundColor: '#F3EEFF',
     paddingVertical: 9,
     borderRadius: 10,
   },
   secondaryBtnText: {
     fontSize: 12,
     fontWeight: '700',
-    color: '#0984E3',
+    color: '#7C3AED',
   },
   testRow: {
     flexDirection: 'row',
@@ -433,7 +433,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 7,
-    backgroundColor: '#0984E3',
+    backgroundColor: '#7C3AED',
     paddingVertical: 12,
     borderRadius: 12,
   },
@@ -446,31 +446,31 @@ const styles = StyleSheet.create({
     fontWeight: '700',
   },
   emptyQueueBox: {
-    backgroundColor: '#F8FAFC',
+    backgroundColor: '#FAF9FF',
     borderRadius: 14,
     padding: 20,
     alignItems: 'center',
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: '#E9E4F7',
   },
   emptyQueueTitle: {
     fontSize: 14,
     fontWeight: '700',
-    color: '#334155',
+    color: '#3F3D68',
     marginTop: 8,
   },
   emptyQueueSub: {
     fontSize: 12,
-    color: '#64748B',
+    color: '#6B6A8A',
     marginTop: 3,
     textAlign: 'center',
   },
   queueList: {
-    backgroundColor: '#F8FAFC',
+    backgroundColor: '#FAF9FF',
     borderRadius: 14,
     paddingHorizontal: 14,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: '#E9E4F7',
   },
   queueItem: {
     flexDirection: 'row',
@@ -480,16 +480,16 @@ const styles = StyleSheet.create({
   },
   queueDivider: {
     borderBottomWidth: 1,
-    borderBottomColor: '#E2E8F0',
+    borderBottomColor: '#E9E4F7',
   },
   queueTitle: {
     fontSize: 13,
     fontWeight: '700',
-    color: '#0F172A',
+    color: '#1E1B4B',
   },
   queueBody: {
     fontSize: 12,
-    color: '#475569',
+    color: '#4B4870',
     marginTop: 2,
     lineHeight: 17,
   },

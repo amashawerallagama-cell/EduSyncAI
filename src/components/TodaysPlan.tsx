@@ -114,7 +114,7 @@ export default function TodaysPlan() {
   if (loading) {
     return (
       <View style={[styles.card, styles.center]}>
-        <ActivityIndicator size="small" color="#0984E3" />
+        <ActivityIndicator size="small" color="#7C3AED" />
       </View>
     );
   }
@@ -148,14 +148,14 @@ export default function TodaysPlan() {
           <TextInput
             style={styles.input}
             placeholder="Task title (e.g., Revise Chapter 3 flashcards)"
-            placeholderTextColor="#94A3B8"
+            placeholderTextColor="#A3A1BF"
             value={newTitle}
             onChangeText={setNewTitle}
           />
           <TextInput
             style={styles.input}
             placeholder="Note / subject (optional, e.g., Info Systems)"
-            placeholderTextColor="#94A3B8"
+            placeholderTextColor="#A3A1BF"
             value={newSubtitle}
             onChangeText={setNewSubtitle}
           />
@@ -227,8 +227,8 @@ const styles = StyleSheet.create({
     marginBottom: 16,
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.04,
-    shadowRadius: 10,
+    shadowOpacity: 0.08,
+    shadowRadius: 16,
     elevation: 2,
   },
   center: {
@@ -249,7 +249,7 @@ const styles = StyleSheet.create({
   },
   cardBadge: {
     fontSize: 12,
-    color: '#0984E3',
+    color: '#7C3AED',
     fontWeight: '600',
     marginTop: 2,
   },
@@ -257,7 +257,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-    backgroundColor: '#0984E3',
+    backgroundColor: '#7C3AED',
     paddingHorizontal: 12,
     paddingVertical: 7,
     borderRadius: 12,
@@ -268,23 +268,23 @@ const styles = StyleSheet.create({
     fontWeight: '700',
   },
   formBox: {
-    backgroundColor: '#F8FAFC',
+    backgroundColor: '#FAF9FF',
     borderRadius: 14,
     padding: 12,
     marginBottom: 12,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: '#E9E4F7',
     gap: 8,
   },
   input: {
     backgroundColor: '#FFFFFF',
     borderWidth: 1,
-    borderColor: '#CBD5E1',
+    borderColor: '#D6D1EC',
     borderRadius: 10,
     paddingHorizontal: 12,
     paddingVertical: 9,
     fontSize: 14,
-    color: '#0F172A',
+    color: '#1E1B4B',
   },
   saveTaskBtn: {
     backgroundColor: '#00B894',
@@ -338,7 +338,7 @@ const styles = StyleSheet.create({
   },
   emptyText: {
     fontSize: 14,
-    color: '#94A3B8',
+    color: '#A3A1BF',
     textAlign: 'center',
   },
 });

@@ -1,16 +1,21 @@
+import { EduSyncHeader } from '@/components/EduSyncHeader';
+import { CalendarModal } from '@/components/ui/DateField';
 import { Ionicons } from '@expo/vector-icons';
 import { onAuthStateChanged } from 'firebase/auth';
 import { collection, doc, getDoc, getDocs } from 'firebase/firestore';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   ActivityIndicator,
+  Alert,
   ScrollView,
   StyleSheet,
   Text,
+  TouchableOpacity,
   View,
 } from 'react-native';
 import { auth, db } from '../../firebaseConfig';
 import { getUserMaterials, StudyMaterial } from '../../services/materialService';
+import { updateModuleExamDate } from '../../services/semesterService';
 import { studyContentStore } from '../../services/studyContentStore';
 
 interface TopicItem {
@@ -45,6 +50,8 @@ export default function ProgressTab() {
   const [modules, setModules] = useState<ModuleRecord[]>([]);
   const [materials, setMaterials] = useState<StudyMaterial[]>([]);
   const [semesterEndDate, setSemesterEndDate] = useState<string | null>(null);
+  const [editingExamModule, setEditingExamModule] = useState<ModuleRecord | null>(null);
+  const [savingExamId, setSavingExamId] = useState<string | null>(null);
   const [storeSummary, setStoreSummary] = useState(() =>
     studyContentStore.getProgressSummary()
   );
@@ -236,6 +243,26 @@ export default function ProgressTab() {
     };
   }, [modules, materials, storeSummary]);
 
+  const handleExamDateChange = async (mod: ModuleRecord, nextDate: string | null) => {
+    setEditingExamModule(null);
+    if (!uid || (mod.examDate || null) === nextDate) return;
+    const previous = mod.examDate ?? null;
+    setModules((prev) =>
+      prev.map((m) => (m.id === mod.id ? { ...m, examDate: nextDate } : m))
+    );
+    setSavingExamId(mod.id);
+    try {
+      await updateModuleExamDate(uid, mod.id, nextDate);
+    } catch (error: any) {
+      setModules((prev) =>
+        prev.map((m) => (m.id === mod.id ? { ...m, examDate: previous } : m))
+      );
+      Alert.alert('Update Failed', error?.message || 'Could not save exam date.');
+    } finally {
+      setSavingExamId(null);
+    }
+  };
+
   const semesterDaysLeft = useMemo(
     () => calcDaysLeft(semesterEndDate),
     [semesterEndDate]
@@ -244,7 +271,7 @@ export default function ProgressTab() {
   if (loading) {
     return (
       <View style={styles.center}>
-        <ActivityIndicator size="large" color="#2563EB" />
+        <ActivityIndicator size="large" color="#7C3AED" />
       </View>
     );
   }
@@ -262,10 +289,11 @@ export default function ProgressTab() {
 
   return (
     <ScrollView contentContainerStyle={styles.container}>
-      <Text style={styles.title}>Progress & Readiness</Text>
-      <Text style={styles.subtitle}>
-        Tracks flashcard ratings (Hard / Good / Easy), quizzes, summaries, and exam readiness
-      </Text>
+      <EduSyncHeader
+        title="Progress & Readiness"
+        subtitle="Flashcard ratings, quizzes, summaries & exam readiness"
+        colors={['#7C3AED', '#C026D3', '#F97316']}
+      />
 
       {/* Overall Study Progress */}
       <View style={styles.card}>
@@ -355,7 +383,7 @@ export default function ProgressTab() {
       <View style={styles.card}>
         <View style={styles.rowBetween}>
           <Text style={styles.cardTitle}>Exam Readiness Score</Text>
-          <Ionicons name="analytics-outline" size={20} color="#2563EB" />
+          <Ionicons name="analytics-outline" size={20} color="#7C3AED" />
         </View>
         {stats.readinessScore === null ? (
           <Text style={styles.notEnoughText}>Not enough data yet</Text>
@@ -400,11 +428,36 @@ export default function ProgressTab() {
                     {days !== null ? `${days}d left` : 'No date'}
                   </Text>
                 </View>
+                <TouchableOpacity
+                  style={styles.editDateBtn}
+                  onPress={() => setEditingExamModule(m)}
+                  disabled={savingExamId === m.id}
+                  hitSlop={6}
+                  accessibilityRole="button"
+                  accessibilityLabel={`Edit ${m.code} exam date`}
+                >
+                  {savingExamId === m.id ? (
+                    <ActivityIndicator size="small" color="#7C3AED" />
+                  ) : (
+                    <Ionicons name="calendar-outline" size={18} color="#7C3AED" />
+                  )}
+                </TouchableOpacity>
               </View>
             );
           })
         )}
       </View>
+
+      {editingExamModule ? (
+        <CalendarModal
+          title={`${editingExamModule.code} exam date`}
+          value={editingExamModule.examDate || ''}
+          accentColor="#7C3AED"
+          onClose={() => setEditingExamModule(null)}
+          onSelect={(iso) => handleExamDateChange(editingExamModule, iso)}
+          onClear={() => handleExamDateChange(editingExamModule, null)}
+        />
+      ) : null}
 
       {/* Personalized Recommendations */}
       <View style={styles.card}>
@@ -429,9 +482,9 @@ export default function ProgressTab() {
 const styles = StyleSheet.create({
   container: {
     padding: 18,
-    paddingTop: 48,
+    paddingTop: 54,
     paddingBottom: 32,
-    backgroundColor: '#F8FAFC',
+    backgroundColor: '#F6F4FE',
     flexGrow: 1,
   },
   center: {
@@ -440,27 +493,20 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     padding: 20,
   },
-  title: { fontSize: 22, fontWeight: '800', color: '#0F172A' },
-  subtitle: {
-    fontSize: 13,
-    color: '#64748B',
-    marginTop: 2,
-    marginBottom: 14,
-  },
-  emptyTitle: { fontSize: 18, fontWeight: '700', color: '#0F172A' },
-  emptySub: { fontSize: 13, color: '#64748B', marginTop: 4 },
+  emptyTitle: { fontSize: 18, fontWeight: '700', color: '#1E1B4B' },
+  emptySub: { fontSize: 13, color: '#6B6A8A', marginTop: 4 },
   card: {
     backgroundColor: '#FFF',
     borderRadius: 16,
     padding: 16,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: '#E9E4F7',
     marginBottom: 14,
   },
   cardTitle: {
     fontSize: 16,
     fontWeight: '800',
-    color: '#0F172A',
+    color: '#1E1B4B',
     marginBottom: 10,
   },
   rowBetween: {
@@ -471,24 +517,24 @@ const styles = StyleSheet.create({
   kpiGrid: { flexDirection: 'row', gap: 8, marginBottom: 12 },
   kpiBox: {
     flex: 1,
-    backgroundColor: '#F8FAFC',
+    backgroundColor: '#FAF9FF',
     borderRadius: 12,
     padding: 10,
     alignItems: 'center',
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: '#E9E4F7',
   },
-  kpiNum: { fontSize: 18, fontWeight: '800', color: '#2563EB' },
+  kpiNum: { fontSize: 18, fontWeight: '800', color: '#7C3AED' },
   kpiLabel: {
     fontSize: 11,
-    color: '#64748B',
+    color: '#6B6A8A',
     fontWeight: '600',
     marginTop: 2,
     textAlign: 'center',
   },
-  progressSummary: { fontSize: 13, color: '#334155' },
-  semCountdown: { fontSize: 13, color: '#334155', marginTop: 4 },
-  bold: { fontWeight: '700', color: '#0F172A' },
+  progressSummary: { fontSize: 13, color: '#3F3D68' },
+  semCountdown: { fontSize: 13, color: '#3F3D68', marginTop: 4 },
+  bold: { fontWeight: '700', color: '#1E1B4B' },
   ratingRow: { flexDirection: 'row', gap: 8 },
   ratingPill: {
     flex: 1,
@@ -498,10 +544,10 @@ const styles = StyleSheet.create({
     borderWidth: 1,
   },
   hardPill: { backgroundColor: '#FEF2F2', borderColor: '#FECACA' },
-  goodPill: { backgroundColor: '#EFF6FF', borderColor: '#BFDBFE' },
+  goodPill: { backgroundColor: '#F3EEFF', borderColor: '#DDD0FE' },
   easyPill: { backgroundColor: '#ECFDF5', borderColor: '#A7F3D0' },
   hardNum: { fontSize: 17, fontWeight: '800', color: '#B91C1C' },
-  goodNum: { fontSize: 17, fontWeight: '800', color: '#1D4ED8' },
+  goodNum: { fontSize: 17, fontWeight: '800', color: '#6D28D9' },
   easyNum: { fontSize: 17, fontWeight: '800', color: '#047857' },
   hardLabel: { fontSize: 11, fontWeight: '700', color: '#991B1B', marginTop: 2 },
   goodLabel: { fontSize: 11, fontWeight: '700', color: '#1E40AF', marginTop: 2 },
@@ -510,39 +556,49 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    backgroundColor: '#F8FAFC',
+    backgroundColor: '#FAF9FF',
     padding: 10,
     borderRadius: 10,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: '#E9E4F7',
     gap: 8,
   },
-  lessonProgTitle: { fontSize: 13, fontWeight: '700', color: '#0F172A', flex: 1 },
-  lessonProgMeta: { fontSize: 11, fontWeight: '600', color: '#475569' },
+  lessonProgTitle: { fontSize: 13, fontWeight: '700', color: '#1E1B4B', flex: 1 },
+  lessonProgMeta: { fontSize: 11, fontWeight: '600', color: '#4B4870' },
   notEnoughText: { fontSize: 15, fontWeight: '700', color: '#D97706' },
   readinessValue: { fontSize: 32, fontWeight: '900', color: '#059669' },
-  formulaNote: { fontSize: 11, color: '#64748B', marginTop: 4 },
+  formulaNote: { fontSize: 11, color: '#6B6A8A', marginTop: 4 },
   modRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     paddingVertical: 10,
     borderTopWidth: 1,
-    borderTopColor: '#F1F5F9',
+    borderTopColor: '#F3F0FB',
     gap: 10,
   },
-  modCode: { fontSize: 13, fontWeight: '700', color: '#0F172A' },
-  modMeta: { fontSize: 12, color: '#64748B', marginTop: 2 },
+  modCode: { fontSize: 13, fontWeight: '700', color: '#1E1B4B' },
+  modMeta: { fontSize: 12, color: '#6B6A8A', marginTop: 2 },
   daysBadge: {
-    backgroundColor: '#EFF6FF',
+    backgroundColor: '#F3EEFF',
     paddingHorizontal: 10,
     paddingVertical: 5,
     borderRadius: 999,
   },
-  daysBadgeText: { fontSize: 11, fontWeight: '700', color: '#1D4ED8' },
+  editDateBtn: {
+    width: 34,
+    height: 34,
+    borderRadius: 10,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: '#FAF9FF',
+    borderWidth: 1,
+    borderColor: '#E9E4F7',
+  },
+  daysBadgeText: { fontSize: 11, fontWeight: '700', color: '#6D28D9' },
   recItem: {
     fontSize: 13,
-    color: '#334155',
+    color: '#3F3D68',
     lineHeight: 20,
     marginBottom: 6,
   },

@@ -206,7 +206,7 @@ export default function RecentActivity() {
   const renderIcon = (type: ActivityItem['type']) => {
     if (type === 'quiz') {
       return (
-        <View style={[styles.activityIconBg, { backgroundColor: '#0984E3' }]}>
+        <View style={[styles.activityIconBg, { backgroundColor: '#7C3AED' }]}>
           <FontAwesome5 name="question-circle" size={18} color="#FFF" />
         </View>
       );
@@ -250,7 +250,7 @@ export default function RecentActivity() {
 
       {loading ? (
         <ActivityIndicator
-          color="#2563EB"
+          color="#7C3AED"
           size="small"
           style={{ paddingVertical: 14 }}
         />
@@ -295,8 +295,8 @@ const styles = StyleSheet.create({
     marginBottom: 16,
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.04,
-    shadowRadius: 10,
+    shadowOpacity: 0.08,
+    shadowRadius: 16,
     elevation: 2,
   },
   cardHeader: {
@@ -312,7 +312,7 @@ const styles = StyleSheet.create({
   },
   seeAllText: {
     fontSize: 14,
-    color: '#0984E3',
+    color: '#7C3AED',
     fontWeight: '600',
   },
   activityRow: {

@@ -76,7 +76,7 @@ export default function MaterialsTab() {
   if (loading) {
     return (
       <View style={styles.center}>
-        <ActivityIndicator size="large" color="#2563EB" />
+        <ActivityIndicator size="large" color="#7C3AED" />
       </View>
     );
   }
@@ -98,6 +98,7 @@ export default function MaterialsTab() {
       showsVerticalScrollIndicator={false}
     >
       <EduSyncHeader
+        colors={['#0EA5E9', '#6366F1', '#8B5CF6']}
         title="Materials"
         subtitle="Tap a module to view lessons & upload materials"
       />
@@ -126,7 +127,7 @@ export default function MaterialsTab() {
                 </Text>
                 <Text style={styles.modName}>{mod.name}</Text>
               </View>
-              <Ionicons name="chevron-forward" size={20} color="#64748B" />
+              <Ionicons name="chevron-forward" size={20} color="#6B6A8A" />
             </TouchableOpacity>
           ))}
         </View>
@@ -140,7 +141,7 @@ const styles = StyleSheet.create({
     padding: 18,
     paddingTop: 48,
     paddingBottom: 32,
-    backgroundColor: '#F4F7FB',
+    backgroundColor: '#F6F4FE',
     flexGrow: 1,
   },
   center: {
@@ -148,12 +149,12 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     padding: 20,
-    backgroundColor: '#F4F7FB',
+    backgroundColor: '#F6F4FE',
   },
   sectionLabel: {
     fontSize: 14,
     fontWeight: '800',
-    color: '#0F172A',
+    color: '#1E1B4B',
     marginBottom: 8,
   },
   moduleList: {
@@ -167,17 +168,17 @@ const styles = StyleSheet.create({
     borderRadius: 14,
     padding: 14,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: '#E9E4F7',
   },
   modCode: {
     fontSize: 11,
     fontWeight: '700',
-    color: '#2563EB',
+    color: '#7C3AED',
   },
   modName: {
     fontSize: 15,
     fontWeight: '700',
-    color: '#0F172A',
+    color: '#1E1B4B',
     marginTop: 2,
   },
   card: {
@@ -185,16 +186,16 @@ const styles = StyleSheet.create({
     borderRadius: 14,
     padding: 16,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: '#E9E4F7',
   },
   emptyTitle: {
     fontSize: 18,
     fontWeight: '700',
-    color: '#0F172A',
+    color: '#1E1B4B',
   },
   emptySub: {
     fontSize: 13,
-    color: '#64748B',
+    color: '#6B6A8A',
     marginTop: 4,
     textAlign: 'center',
   },

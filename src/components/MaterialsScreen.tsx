@@ -135,7 +135,7 @@ export default function MaterialsScreen() {
       {/* Materials List Section */}
       <Text style={styles.sectionTitle}>Your Documents</Text>
       {loading ? (
-        <ActivityIndicator size="large" color="#0984E3" style={{ marginTop: 20 }} />
+        <ActivityIndicator size="large" color="#7C3AED" style={{ marginTop: 20 }} />
       ) : materials.length === 0 ? (
         <Text style={styles.emptyText}>No study materials uploaded yet.</Text>
       ) : (
@@ -150,7 +150,7 @@ export default function MaterialsScreen() {
               }}
             >
               <View style={styles.docIconContainer}>
-                <Ionicons name="document-text" size={24} color="#0984E3" />
+                <Ionicons name="document-text" size={24} color="#7C3AED" />
               </View>
               <View style={styles.docInfo}>
                 <Text style={styles.docTitle}>{item.title}</Text>
@@ -168,10 +168,10 @@ export default function MaterialsScreen() {
 const styles = StyleSheet.create({
   container: { flex: 1, padding: 20, backgroundColor: '#F9FAFB' },
   headerTitle: { fontSize: 24, fontWeight: '700', color: '#2D3436', marginBottom: 16 },
-  formCard: { backgroundColor: '#FFFFFF', padding: 16, borderRadius: 16, marginBottom: 20, shadowColor: '#000', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.05, shadowRadius: 8, elevation: 2 },
+  formCard: { backgroundColor: '#FFFFFF', padding: 16, borderRadius: 16, marginBottom: 20, shadowColor: '#000', shadowOffset: { width: 0, height: 6 }, shadowOpacity: 0.08, shadowRadius: 16, elevation: 2 },
   formTitle: { fontSize: 16, fontWeight: '600', color: '#2D3436', marginBottom: 12 },
   input: { backgroundColor: '#F1F2F6', paddingHorizontal: 14, paddingVertical: 12, borderRadius: 10, fontSize: 14, color: '#2D3436', marginBottom: 12 },
-  uploadButton: { backgroundColor: '#0984E3', flexDirection: 'row', justifyContent: 'center', alignItems: 'center', paddingVertical: 14, borderRadius: 10 },
+  uploadButton: { backgroundColor: '#7C3AED', flexDirection: 'row', justifyContent: 'center', alignItems: 'center', paddingVertical: 14, borderRadius: 10 },
   uploadButtonText: { color: '#FFFFFF', fontSize: 15, fontWeight: '600' },
   sectionTitle: { fontSize: 18, fontWeight: '600', color: '#2D3436', marginBottom: 12 },
   emptyText: { color: '#B2BEC3', textAlign: 'center', marginTop: 20 },

@@ -1,24 +1,79 @@
 import { Ionicons } from '@expo/vector-icons';
+import { LinearGradient } from 'expo-linear-gradient';
 import { Tabs } from 'expo-router';
+import { ComponentProps } from 'react';
+import { StyleSheet, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
+import { Brand, Gradients } from '@/constants/theme';
+
+type IconName = ComponentProps<typeof Ionicons>['name'];
+
+function TabIcon({
+  focused,
+  active,
+  inactive,
+}: {
+  focused: boolean;
+  active: IconName;
+  inactive: IconName;
+}) {
+  if (focused) {
+    return (
+      <LinearGradient
+        colors={Gradients.button}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 1, y: 1 }}
+        style={styles.activeBubble}
+      >
+        <Ionicons name={active} size={21} color="#FFFFFF" />
+      </LinearGradient>
+    );
+  }
+  return (
+    <View style={styles.inactiveBubble}>
+      <Ionicons name={inactive} size={22} color="#A3A1BF" />
+    </View>
+  );
+}
 
 export default function TabsLayout() {
+  const insets = useSafeAreaInsets();
+  const bottomGap = Math.max(insets.bottom, 10);
+
   return (
     <Tabs
       screenOptions={{
         headerShown: false,
-        tabBarActiveTintColor: '#2563EB',
-        tabBarInactiveTintColor: '#64748B',
+        tabBarActiveTintColor: Brand.primary,
+        tabBarInactiveTintColor: '#A3A1BF',
         tabBarStyle: {
-          backgroundColor: '#FFFFFF',
-          borderTopWidth: 1,
-          borderTopColor: '#E8EEF5',
-          height: 62,
+          position: 'absolute',
+          marginHorizontal: 16,
+          bottom: bottomGap,
+          height: 72,
+          paddingTop: 8,
           paddingBottom: 8,
-          paddingTop: 6,
+          borderRadius: 28,
+          backgroundColor: '#FFFFFF',
+          borderTopWidth: 0,
+          shadowColor: '#6D28D9',
+          shadowOffset: { width: 0, height: 10 },
+          shadowOpacity: 0.18,
+          shadowRadius: 24,
+          elevation: 14,
+        },
+        tabBarItemStyle: {
+          paddingTop: 2,
         },
         tabBarLabelStyle: {
-          fontSize: 12,
-          fontWeight: '700',
+          fontSize: 11,
+          fontWeight: '800',
+          marginTop: 4,
+        },
+        sceneStyle: {
+          backgroundColor: Brand.background,
+          paddingBottom: 72 + bottomGap,
         },
       }}
     >
@@ -27,11 +82,7 @@ export default function TabsLayout() {
         options={{
           title: 'Home',
           tabBarIcon: ({ focused }) => (
-            <Ionicons
-              name={focused ? 'home' : 'home-outline'}
-              size={22}
-              color={focused ? '#2563EB' : '#64748B'}
-            />
+            <TabIcon focused={focused} active="home" inactive="home-outline" />
           ),
         }}
       />
@@ -41,11 +92,7 @@ export default function TabsLayout() {
         options={{
           title: 'Materials',
           tabBarIcon: ({ focused }) => (
-            <Ionicons
-              name={focused ? 'folder-open' : 'folder-open-outline'}
-              size={22}
-              color={focused ? '#2563EB' : '#64748B'}
-            />
+            <TabIcon focused={focused} active="folder-open" inactive="folder-open-outline" />
           ),
         }}
       />
@@ -55,11 +102,7 @@ export default function TabsLayout() {
         options={{
           title: 'Progress',
           tabBarIcon: ({ focused }) => (
-            <Ionicons
-              name={focused ? 'stats-chart' : 'stats-chart-outline'}
-              size={22}
-              color={focused ? '#2563EB' : '#64748B'}
-            />
+            <TabIcon focused={focused} active="stats-chart" inactive="stats-chart-outline" />
           ),
         }}
       />
@@ -71,3 +114,19 @@ export default function TabsLayout() {
     </Tabs>
   );
 }
+
+const styles = StyleSheet.create({
+  activeBubble: {
+    width: 44,
+    height: 32,
+    borderRadius: 16,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  inactiveBubble: {
+    width: 44,
+    height: 32,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+});

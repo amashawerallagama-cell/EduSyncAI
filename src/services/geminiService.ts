@@ -1,4 +1,4 @@
-import { generateWithFallback } from './aiStudyGenerator';
+import { generateStudyPackWithClaude, isClaudeConfigured } from './aiStudyGenerator';
 import type { GeneratedStudyPack } from './studyContentStore';
 
 export type StudyPack = GeneratedStudyPack;
@@ -52,88 +52,26 @@ function buildDemoStudyPack(params: GenerateLessonStudyPackParams): StudyPack {
 export async function generateLessonStudyPack(
   params: GenerateLessonStudyPackParams
 ): Promise<StudyPack> {
-  const geminiKey = process.env.EXPO_PUBLIC_GEMINI_API_KEY?.trim() || '';
-  const groqKey = process.env.EXPO_PUBLIC_GROQ_API_KEY?.trim() || '';
-
-  if (!geminiKey && !groqKey) {
+  if (!isClaudeConfigured()) {
     return buildDemoStudyPack(params);
   }
 
-  const prompt = `You are an academic study assistant.
-Generate exam-focused study material for:
-- Module: ${params.moduleCode} (${params.moduleName})
-- Lesson: ${params.lessonTitle}
-- Source material: ${params.materialText}
-
-Return ONLY valid JSON matching this exact structure:
-{
-  "summary": "Clear study summary",
-  "flashcards": [
-    { "question": "Recall question", "answer": "Concise answer" }
-  ],
-  "quiz": [
-    {
-      "question": "Multiple-choice question",
-      "options": ["Option A", "Option B", "Option C", "Option D"],
-      "correctAnswer": "Exact matching option",
-      "explanation": "Short explanation"
-    }
-  ]
-}`;
-
   try {
-    const response = await generateWithFallback(geminiKey, {
-      contents: [{ parts: [{ text: prompt }] }],
-      generationConfig: {
-        temperature: 0.35,
-        maxOutputTokens: 3000,
-        responseMimeType: 'application/json',
-      },
+    const pack = await generateStudyPackWithClaude({
+      moduleCode: params.moduleCode,
+      moduleName: params.moduleName,
+      lessonTitle: params.lessonTitle,
+      notes: params.materialText,
     });
 
-    const rawText =
-      response.candidates?.[0]?.content?.parts?.[0]?.text?.trim() || '';
-    const cleanedText = rawText.replace(/```json|```/g, '').trim();
-    const parsed = JSON.parse(cleanedText);
-
-    const flashcards = Array.isArray(parsed.flashcards)
-      ? parsed.flashcards
-          .filter(
-            (item: any) =>
-              normalizeText(item?.question) && normalizeText(item?.answer)
-          )
-          .map((item: any) => ({
-            question: normalizeText(item.question),
-            answer: normalizeText(item.answer),
-          }))
-      : [];
-
-    const quiz = Array.isArray(parsed.quiz)
-      ? parsed.quiz
-          .filter(
-            (item: any) =>
-              normalizeText(item?.question) && Array.isArray(item?.options)
-          )
-          .map((item: any) => {
-            const options = item.options
-              .map((option: unknown) => normalizeText(option))
-              .filter(Boolean);
-            return {
-              question: normalizeText(item.question),
-              options,
-              correctAnswer:
-                normalizeText(item.correctAnswer) || options[0] || '',
-              explanation: normalizeText(item.explanation) || undefined,
-            };
-          })
-      : [];
-
+    const demo = buildDemoStudyPack(params);
     return {
-      summary: normalizeText(parsed.summary),
-      flashcards,
-      quiz,
+      summary: pack.summary || demo.summary,
+      flashcards: pack.flashcards?.length ? pack.flashcards : demo.flashcards,
+      quiz: pack.quiz?.length ? pack.quiz : demo.quiz,
     };
-  } catch {
+  } catch (err) {
+    console.warn('Claude study pack generation failed:', err);
     return buildDemoStudyPack(params);
   }
 }

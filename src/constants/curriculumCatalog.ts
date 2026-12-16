@@ -1,5 +1,12 @@
 import { doc, serverTimestamp, writeBatch } from 'firebase/firestore';
 import { db } from '../firebaseConfig';
+import {
+  DEPARTMENT_PENDING,
+  type DirectoryVerification,
+  UNIVERSITY_DIRECTORY,
+} from './universityDirectory';
+
+export { DEPARTMENT_PENDING, UNIVERSITY_DIRECTORY } from './universityDirectory';
 
 export interface CurriculumModuleTemplate {
   id: string;
@@ -1178,78 +1185,195 @@ export const CURRICULUM_CATALOG: CurriculumSemesterNode[] = [
   },
 ];
 
-export const UNIVERSITIES: string[] = Array.from(
-  new Set(CURRICULUM_CATALOG.map((item) => item.university))
-);
+// ---------------------------------------------------------------------------
+// Selection index: CURRICULUM_CATALOG (full module lists) merged with
+// UNIVERSITY_DIRECTORY (structure only). Catalog entries come first, so the
+// existing Rajarata / Faculty of Management Studies defaults are unchanged.
+// ---------------------------------------------------------------------------
+
+/** One selectable row. `department === FACULTY_WIDE` marks a faculty-wide degree. */
+interface AcademicIndexRow {
+  university: string;
+  faculty: string;
+  department: string;
+  degree?: string;
+  durationYears?: number;
+}
+
+const FACULTY_WIDE = '__faculty_wide__';
+
+const norm = (value: string | undefined | null) => (value ?? '').trim().toLowerCase();
+
+function buildAcademicIndex(): AcademicIndexRow[] {
+  const rows: AcademicIndexRow[] = CURRICULUM_CATALOG.map((node) => ({
+    university: node.university,
+    faculty: node.faculty,
+    department: node.department,
+    degree: node.degree,
+  }));
+
+  for (const uni of UNIVERSITY_DIRECTORY) {
+    for (const fac of uni.faculties) {
+      const departments = fac.departments.length > 0 ? fac.departments : [DEPARTMENT_PENDING];
+      for (const department of departments) {
+        rows.push({ university: uni.name, faculty: fac.name, department });
+      }
+      for (const deg of fac.degrees) {
+        rows.push({
+          university: uni.name,
+          faculty: fac.name,
+          department: deg.department ?? FACULTY_WIDE,
+          degree: deg.title,
+          durationYears: deg.years,
+        });
+      }
+    }
+  }
+  return rows;
+}
+
+const ACADEMIC_INDEX: AcademicIndexRow[] = buildAcademicIndex();
+
+function unique<T>(values: T[]): T[] {
+  return Array.from(new Set(values));
+}
+
+function catalogNodesFor(
+  university: string,
+  faculty: string,
+  department: string,
+  degree?: string
+): CurriculumSemesterNode[] {
+  return CURRICULUM_CATALOG.filter(
+    (item) =>
+      norm(item.university) === norm(university) &&
+      norm(item.faculty) === norm(faculty) &&
+      norm(item.department) === norm(department) &&
+      (!degree || !item.degree || norm(item.degree) === norm(degree))
+  );
+}
+
+export const UNIVERSITIES: string[] = unique(ACADEMIC_INDEX.map((row) => row.university));
 
 export function getFacultiesByUniversity(university: string): string[] {
-  const norm = university.trim().toLowerCase();
-  return Array.from(
-    new Set(
-      CURRICULUM_CATALOG.filter(
-        (item) => item.university.trim().toLowerCase() === norm
-      ).map((item) => item.faculty)
+  return unique(
+    ACADEMIC_INDEX.filter((row) => norm(row.university) === norm(university)).map(
+      (row) => row.faculty
     )
   );
 }
 
-export function getDepartmentsByFaculty(
-  university: string,
-  faculty: string
-): string[] {
-  const uNorm = university.trim().toLowerCase();
-  const fNorm = faculty.trim().toLowerCase();
-  return Array.from(
-    new Set(
-      CURRICULUM_CATALOG.filter(
-        (item) =>
-          item.university.trim().toLowerCase() === uNorm &&
-          item.faculty.trim().toLowerCase() === fNorm
-      ).map((item) => item.department)
-    )
+export function getDepartmentsByFaculty(university: string, faculty: string): string[] {
+  return unique(
+    ACADEMIC_INDEX.filter(
+      (row) =>
+        norm(row.university) === norm(university) &&
+        norm(row.faculty) === norm(faculty) &&
+        row.department !== FACULTY_WIDE
+    ).map((row) => row.department)
   );
 }
+
+/**
+ * Degree programmes open to a department: the ones it offers plus the faculty's
+ * faculty-wide programmes. Empty when no degree has been verified yet.
+ */
+export function getDegreesByDepartment(
+  university: string,
+  faculty: string,
+  department: string
+): string[] {
+  return unique(
+    ACADEMIC_INDEX.filter(
+      (row) =>
+        !!row.degree &&
+        norm(row.university) === norm(university) &&
+        norm(row.faculty) === norm(faculty) &&
+        (norm(row.department) === norm(department) || row.department === FACULTY_WIDE)
+    ).map((row) => row.degree as string)
+  );
+}
+
+/** Verification details for the selected faculty / degree, for showing data status. */
+export function getProgrammeInfo(
+  university: string,
+  faculty: string,
+  degree?: string
+): {
+  hasCatalogModules: boolean;
+  verification: 'verified' | DirectoryVerification | 'unknown';
+  sourceUrl?: string;
+  curriculumUrl?: string;
+  notes?: string;
+} {
+  const catalogNode = CURRICULUM_CATALOG.find(
+    (item) =>
+      norm(item.university) === norm(university) &&
+      norm(item.faculty) === norm(faculty) &&
+      (!degree || norm(item.degree) === norm(degree))
+  );
+  if (catalogNode) {
+    return {
+      hasCatalogModules: true,
+      verification: 'verified',
+      curriculumUrl: catalogNode.officialCurriculumUrl,
+    };
+  }
+  const fac = UNIVERSITY_DIRECTORY.find((u) => norm(u.name) === norm(university))?.faculties.find(
+    (f) => norm(f.name) === norm(faculty)
+  );
+  if (!fac) return { hasCatalogModules: false, verification: 'unknown' };
+  const deg = degree ? fac.degrees.find((d) => norm(d.title) === norm(degree)) : undefined;
+  return {
+    hasCatalogModules: false,
+    verification: fac.verification,
+    sourceUrl: fac.sourceUrl,
+    curriculumUrl: deg?.curriculumUrl,
+    notes: fac.notes,
+  };
+}
+
+const DEFAULT_YEARS = [1, 2, 3, 4];
+const DEFAULT_SEMESTERS = [1, 2];
 
 export function getYearsForSelection(
   university: string,
   faculty: string,
-  department: string
+  department: string,
+  degree?: string
 ): number[] {
-  const uNorm = university.trim().toLowerCase();
-  const fNorm = faculty.trim().toLowerCase();
-  const dNorm = department.trim().toLowerCase();
-  const years = CURRICULUM_CATALOG.filter(
-    (item) =>
-      item.university.trim().toLowerCase() === uNorm &&
-      item.faculty.trim().toLowerCase() === fNorm &&
-      item.department.trim().toLowerCase() === dNorm
-  ).map((item) => item.year);
+  const catalogYears = catalogNodesFor(university, faculty, department, degree).map(
+    (item) => item.year
+  );
+  if (catalogYears.length > 0) {
+    return unique(catalogYears).sort((a, b) => a - b);
+  }
 
-  return years.length > 0
-    ? Array.from(new Set(years)).sort((a, b) => a - b)
-    : [1, 2, 3, 4];
+  // Use the officially stated duration of the selected degree, when known.
+  const duration = degree
+    ? ACADEMIC_INDEX.find(
+        (row) =>
+          norm(row.university) === norm(university) &&
+          norm(row.faculty) === norm(faculty) &&
+          norm(row.degree) === norm(degree) &&
+          row.durationYears
+      )?.durationYears
+    : undefined;
+  return duration ? Array.from({ length: duration }, (_, i) => i + 1) : DEFAULT_YEARS;
 }
 
 export function getSemestersForSelection(
   university: string,
   faculty: string,
   department: string,
-  year: number
+  year: number,
+  degree?: string
 ): number[] {
-  const uNorm = university.trim().toLowerCase();
-  const fNorm = faculty.trim().toLowerCase();
-  const dNorm = department.trim().toLowerCase();
-  const sems = CURRICULUM_CATALOG.filter(
-    (item) =>
-      item.university.trim().toLowerCase() === uNorm &&
-      item.faculty.trim().toLowerCase() === fNorm &&
-      item.department.trim().toLowerCase() === dNorm &&
-      item.year === year
-  ).map((item) => item.semester);
+  const sems = catalogNodesFor(university, faculty, department, degree)
+    .filter((item) => item.year === year)
+    .map((item) => item.semester);
 
-  return sems.length > 0
-    ? Array.from(new Set(sems)).sort((a, b) => a - b)
-    : [1, 2];
+  return sems.length > 0 ? unique(sems).sort((a, b) => a - b) : DEFAULT_SEMESTERS;
 }
 
 export function getMatchingModules(
@@ -1257,19 +1381,11 @@ export function getMatchingModules(
   faculty: string,
   department: string,
   year: number,
-  semester: number
+  semester: number,
+  degree?: string
 ): CurriculumModuleTemplate[] {
-  const uNorm = university.trim().toLowerCase();
-  const fNorm = faculty.trim().toLowerCase();
-  const dNorm = department.trim().toLowerCase();
-
-  const exact = CURRICULUM_CATALOG.find(
-    (item) =>
-      item.university.trim().toLowerCase() === uNorm &&
-      item.faculty.trim().toLowerCase() === fNorm &&
-      item.department.trim().toLowerCase() === dNorm &&
-      item.year === year &&
-      item.semester === semester
+  const exact = catalogNodesFor(university, faculty, department, degree).find(
+    (item) => item.year === year && item.semester === semester
   );
 
   return exact ? exact.modules : [];

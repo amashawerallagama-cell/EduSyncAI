@@ -1,3 +1,5 @@
+import { LinearGradient } from 'expo-linear-gradient';
+import { DecorBlobs } from '@/components/ui/DecorBlobs';
 import { Ionicons } from '@expo/vector-icons';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { onAuthStateChanged } from 'firebase/auth';
@@ -128,7 +130,7 @@ export default function LessonFlashcardSessionScreen() {
   if (loading) {
     return (
       <View style={styles.center}>
-        <ActivityIndicator size="large" color="#2563EB" />
+        <ActivityIndicator size="large" color="#7C3AED" />
       </View>
     );
   }
@@ -154,7 +156,7 @@ export default function LessonFlashcardSessionScreen() {
           onPress={() => router.back()}
           activeOpacity={0.8}
         >
-          <Ionicons name="arrow-back" size={20} color="#0F172A" />
+          <Ionicons name="arrow-back" size={20} color="#1E1B4B" />
           <Text style={styles.backText}>Lessons</Text>
         </TouchableOpacity>
 
@@ -167,20 +169,26 @@ export default function LessonFlashcardSessionScreen() {
         )}
       </View>
 
-      <View style={styles.headerCard}>
-        <Text style={styles.codeText}>
+      <LinearGradient
+        colors={['#4F46E5', '#7C3AED', '#EC4899']}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 1, y: 1 }}
+        style={styles.headerCard}
+      >
+        <DecorBlobs />
+        <Text style={[styles.codeText, styles.onGradCode]}>
           {currentModule?.code || params.moduleCode || 'Module'}
         </Text>
-        <Text style={styles.lessonHeading}>{lessonTitle}</Text>
+        <Text style={[styles.lessonHeading, styles.onGradTitle]}>{lessonTitle}</Text>
         {lessonProgress && (
-          <Text style={styles.statsSub}>
+          <Text style={[styles.statsSub, styles.onGradSub]}>
             Reviewed: {lessonProgress.reviewedIndices.length}/{cards.length} •
             Hard: {lessonProgress.ratingsCount.hard} • Good:{' '}
             {lessonProgress.ratingsCount.good} • Easy:{' '}
             {lessonProgress.ratingsCount.easy}
           </Text>
         )}
-      </View>
+      </LinearGradient>
 
       {!activeCard ? (
         <View style={styles.emptyCard}>
@@ -210,7 +218,7 @@ export default function LessonFlashcardSessionScreen() {
               </View>
             ) : (
               <View style={styles.revealBtnHint}>
-                <Ionicons name="eye-outline" size={16} color="#2563EB" />
+                <Ionicons name="eye-outline" size={16} color="#7C3AED" />
                 <Text style={styles.revealBtnHintText}>Tap to Flip</Text>
               </View>
             )}
@@ -258,7 +266,7 @@ export default function LessonFlashcardSessionScreen() {
             </Animated.View>
           ) : (
             <View style={styles.flipPromptBox}>
-              <Ionicons name="layers-outline" size={16} color="#64748B" />
+              <Ionicons name="layers-outline" size={16} color="#6B6A8A" />
               <Text style={styles.flipPromptText}>
                 Flip the card to rate as Hard, Good, or Easy
               </Text>
@@ -275,14 +283,14 @@ const styles = StyleSheet.create({
     padding: 18,
     paddingTop: 46,
     paddingBottom: 34,
-    backgroundColor: '#F4F7FB',
+    backgroundColor: '#F6F4FE',
     flexGrow: 1,
   },
   center: {
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    backgroundColor: '#F4F7FB',
+    backgroundColor: '#F6F4FE',
   },
   topBar: {
     flexDirection: 'row',
@@ -297,17 +305,17 @@ const styles = StyleSheet.create({
     backgroundColor: '#FFFFFF',
     paddingHorizontal: 12,
     paddingVertical: 8,
-    borderRadius: 12,
+    borderRadius: 999,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: '#DDD0FE',
   },
   backText: {
     fontSize: 13,
     fontWeight: '700',
-    color: '#0F172A',
+    color: '#1E1B4B',
   },
   progressPill: {
-    backgroundColor: '#DBEAFE',
+    backgroundColor: '#EDE4FF',
     paddingHorizontal: 12,
     paddingVertical: 6,
     borderRadius: 999,
@@ -315,30 +323,49 @@ const styles = StyleSheet.create({
   progressPillText: {
     fontSize: 12,
     fontWeight: '700',
-    color: '#1D4ED8',
+    color: '#6D28D9',
   },
   headerCard: {
-    backgroundColor: '#FFFFFF',
-    borderRadius: 16,
-    padding: 16,
-    borderWidth: 1,
-    borderColor: '#E2E8F0',
-    marginBottom: 14,
+    borderRadius: 26,
+    padding: 20,
+    paddingVertical: 22,
+    marginBottom: 16,
+    overflow: 'hidden',
+  },
+  onGradCode: {
+    color: 'rgba(255,255,255,0.9)',
+    alignSelf: 'flex-start',
+    backgroundColor: 'rgba(255,255,255,0.2)',
+    paddingHorizontal: 10,
+    paddingVertical: 3,
+    borderRadius: 999,
+    overflow: 'hidden',
+    letterSpacing: 0.4,
+  },
+  onGradTitle: {
+    color: '#FFFFFF',
+    fontSize: 22,
+    fontWeight: '900',
+    marginTop: 8,
+    letterSpacing: -0.3,
+  },
+  onGradSub: {
+    color: 'rgba(255,255,255,0.88)',
   },
   codeText: {
     fontSize: 12,
     fontWeight: '700',
-    color: '#2563EB',
+    color: '#7C3AED',
   },
   lessonHeading: {
     fontSize: 18,
     fontWeight: '800',
-    color: '#0F172A',
+    color: '#1E1B4B',
     marginTop: 2,
   },
   statsSub: {
     fontSize: 12,
-    color: '#475569',
+    color: '#4B4870',
     marginTop: 6,
     fontWeight: '600',
   },
@@ -349,9 +376,9 @@ const styles = StyleSheet.create({
     minHeight: 230,
     justifyContent: 'space-between',
     borderWidth: 1,
-    borderColor: '#CBD5E1',
+    borderColor: '#D6D1EC',
     borderLeftWidth: 5,
-    borderLeftColor: '#2563EB',
+    borderLeftColor: '#7C3AED',
     marginBottom: 16,
   },
   cardBoxRevealed: {
@@ -361,20 +388,20 @@ const styles = StyleSheet.create({
   cardHint: {
     fontSize: 11,
     fontWeight: '700',
-    color: '#64748B',
+    color: '#6B6A8A',
     marginBottom: 10,
   },
   questionText: {
     fontSize: 17,
     fontWeight: '700',
-    color: '#0F172A',
+    color: '#1E1B4B',
     lineHeight: 24,
   },
   answerDivider: {
     marginTop: 16,
     paddingTop: 14,
     borderTopWidth: 1,
-    borderTopColor: '#E2E8F0',
+    borderTopColor: '#E9E4F7',
   },
   answerText: {
     fontSize: 15,
@@ -391,7 +418,7 @@ const styles = StyleSheet.create({
   revealBtnHintText: {
     fontSize: 13,
     fontWeight: '700',
-    color: '#2563EB',
+    color: '#7C3AED',
   },
   flipPromptBox: {
     flexDirection: 'row',
@@ -404,24 +431,24 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     borderWidth: 1,
     borderStyle: 'dashed',
-    borderColor: '#CBD5E1',
+    borderColor: '#D6D1EC',
   },
   flipPromptText: {
     fontSize: 13,
     fontWeight: '600',
-    color: '#64748B',
+    color: '#6B6A8A',
   },
   ratingSection: {
     backgroundColor: '#FFFFFF',
     borderRadius: 18,
     padding: 16,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: '#E9E4F7',
   },
   ratingTitle: {
     fontSize: 13,
     fontWeight: '700',
-    color: '#334155',
+    color: '#3F3D68',
     marginBottom: 10,
   },
   ratingRow: {
@@ -446,11 +473,11 @@ const styles = StyleSheet.create({
     fontSize: 13,
   },
   goodBtn: {
-    backgroundColor: '#EFF6FF',
-    borderColor: '#93C5FD',
+    backgroundColor: '#F3EEFF',
+    borderColor: '#C4B5FD',
   },
   goodText: {
-    color: '#1D4ED8',
+    color: '#6D28D9',
     fontWeight: '800',
     fontSize: 13,
   },
@@ -468,11 +495,11 @@ const styles = StyleSheet.create({
     borderRadius: 18,
     padding: 20,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: '#E9E4F7',
   },
   emptyText: {
     fontSize: 13,
-    color: '#64748B',
+    color: '#6B6A8A',
     textAlign: 'center',
     lineHeight: 20,
   },

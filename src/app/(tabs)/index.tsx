@@ -1,4 +1,5 @@
 import { Ionicons } from '@expo/vector-icons';
+import { LinearGradient } from 'expo-linear-gradient';
 import { useFocusEffect, useRouter } from 'expo-router';
 import { onAuthStateChanged, signOut, User } from 'firebase/auth';
 import { doc, getDoc } from 'firebase/firestore';
@@ -20,6 +21,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { EduSyncHeader } from '../../components/EduSyncHeader';
+import { DateField } from '../../components/ui/DateField';
 import Greeting from '../../components/Greeting';
 import RecentActivity from '../../components/RecentActivity';
 import RoboGreeter from '../../components/RoboGreeter';
@@ -54,8 +56,7 @@ const STUDY_HUB_ITEMS: {
     | 'help-circle-outline'
     | 'layers-outline';
   route: StudyRoute;
-  iconBg: string;
-  iconColor: string;
+  gradient: readonly [string, string, ...string[]];
 }[] = [
   {
     key: 'materials',
@@ -63,8 +64,7 @@ const STUDY_HUB_ITEMS: {
     subtitle: 'Notes & PDFs',
     icon: 'folder-open-outline',
     route: '/(tabs)/materials',
-    iconBg: '#EFF6FF',
-    iconColor: '#2563EB',
+    gradient: ['#0EA5E9', '#6366F1'],
   },
   {
     key: 'summary',
@@ -72,8 +72,7 @@ const STUDY_HUB_ITEMS: {
     subtitle: 'AI key points',
     icon: 'document-text-outline',
     route: '/summary',
-    iconBg: '#F0FDF4',
-    iconColor: '#16A34A',
+    gradient: ['#10B981', '#06B6D4'],
   },
   {
     key: 'quizzes',
@@ -81,8 +80,7 @@ const STUDY_HUB_ITEMS: {
     subtitle: 'Test yourself',
     icon: 'help-circle-outline',
     route: '/quizzes',
-    iconBg: '#FEF3C7',
-    iconColor: '#D97706',
+    gradient: ['#F59E0B', '#EC4899'],
   },
   {
     key: 'flashcards',
@@ -90,8 +88,7 @@ const STUDY_HUB_ITEMS: {
     subtitle: 'Quick recall',
     icon: 'layers-outline',
     route: '/flashcards',
-    iconBg: '#EEF2FF',
-    iconColor: '#4F46E5',
+    gradient: ['#8B5CF6', '#D946EF'],
   },
 ];
 
@@ -252,7 +249,7 @@ export default function DashboardScreen() {
           <RefreshControl
             refreshing={refreshing}
             onRefresh={() => handleSync(true)}
-            tintColor="#2563EB"
+            tintColor="#7C3AED"
           />
         }
       >
@@ -262,34 +259,32 @@ export default function DashboardScreen() {
             subtitle="Smart study & exam readiness"
             onPressProfile={openProfileCard}
             onPressSettings={openSettingsCard}
-          />
-        </View>
+          >
+            <Greeting />
+            <RoboGreeter />
 
-        <View style={styles.heroBanner}>
-          <Greeting />
-          <RoboGreeter />
+            <View style={styles.quickRow}>
+              <TouchableOpacity
+                style={styles.quickPill}
+                onPress={() => handleOpenStudyRoute('/(tabs)/materials')}
+                activeOpacity={0.85}
+                hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
+              >
+                <Ionicons name="sparkles" size={16} color="#FFFFFF" />
+                <Text style={styles.quickPillText}>Study Pack</Text>
+              </TouchableOpacity>
 
-          <View style={styles.quickRow}>
-            <TouchableOpacity
-              style={styles.quickPill}
-              onPress={() => handleOpenStudyRoute('/(tabs)/materials')}
-              activeOpacity={0.85}
-              hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
-            >
-              <Ionicons name="sparkles-outline" size={16} color="#2563EB" />
-              <Text style={styles.quickPillText}>Study Pack</Text>
-            </TouchableOpacity>
-
-            <TouchableOpacity
-              style={[styles.quickPill, styles.quickPillPrimary]}
-              onPress={() => handleOpenStudyRoute('/quizzes')}
-              activeOpacity={0.85}
-              hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
-            >
-              <Ionicons name="school-outline" size={16} color="#FFFFFF" />
-              <Text style={styles.quickPillPrimaryText}>Practice Quiz</Text>
-            </TouchableOpacity>
-          </View>
+              <TouchableOpacity
+                style={[styles.quickPill, styles.quickPillPrimary]}
+                onPress={() => handleOpenStudyRoute('/quizzes')}
+                activeOpacity={0.85}
+                hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
+              >
+                <Ionicons name="school" size={16} color="#6D28D9" />
+                <Text style={styles.quickPillPrimaryText}>Practice Quiz</Text>
+              </TouchableOpacity>
+            </View>
+          </EduSyncHeader>
         </View>
 
         {/* STUDY HUB GRID: Materials, Summary, Quizzes, Flashcards */}
@@ -303,17 +298,29 @@ export default function DashboardScreen() {
             {STUDY_HUB_ITEMS.map((item) => (
               <TouchableOpacity
                 key={item.key}
-                style={styles.hubTile}
+                style={styles.hubTileWrap}
                 onPress={() => handleOpenStudyRoute(item.route)}
-                activeOpacity={0.82}
+                activeOpacity={0.86}
               >
-                <View
-                  style={[styles.hubIconWrap, { backgroundColor: item.iconBg }]}
+                <LinearGradient
+                  colors={item.gradient}
+                  start={{ x: 0, y: 0 }}
+                  end={{ x: 1, y: 1 }}
+                  style={styles.hubTile}
                 >
-                  <Ionicons name={item.icon} size={22} color={item.iconColor} />
-                </View>
-                <Text style={styles.hubTileTitle}>{item.title}</Text>
-                <Text style={styles.hubTileSub}>{item.subtitle}</Text>
+                  <View style={styles.hubTileGlow} />
+                  <View style={styles.hubIconWrap}>
+                    <Ionicons name={item.icon} size={22} color="#FFFFFF" />
+                  </View>
+                  <Text style={styles.hubTileTitle}>{item.title}</Text>
+                  <Text style={styles.hubTileSub}>{item.subtitle}</Text>
+                  <Ionicons
+                    name="arrow-forward-circle"
+                    size={22}
+                    color="rgba(255,255,255,0.85)"
+                    style={styles.hubArrow}
+                  />
+                </LinearGradient>
               </TouchableOpacity>
             ))}
           </View>
@@ -347,7 +354,7 @@ export default function DashboardScreen() {
             <View style={styles.popupHeader}>
               <View style={styles.popupTitleRow}>
                 <View style={styles.popupIconBadge}>
-                  <Ionicons name="person" size={18} color="#2563EB" />
+                  <Ionicons name="person" size={18} color="#7C3AED" />
                 </View>
                 <View>
                   <Text style={styles.popupTitle}>Student Profile</Text>
@@ -362,12 +369,12 @@ export default function DashboardScreen() {
                 onPress={() => setProfileVisible(false)}
                 hitSlop={8}
               >
-                <Ionicons name="close" size={22} color="#64748B" />
+                <Ionicons name="close" size={22} color="#6B6A8A" />
               </TouchableOpacity>
             </View>
 
             {accountLoading ? (
-              <ActivityIndicator color="#2563EB" style={{ marginVertical: 20 }} />
+              <ActivityIndicator color="#7C3AED" style={{ marginVertical: 20 }} />
             ) : (
               <View style={styles.infoBox}>
                 <Text style={styles.infoLine}>
@@ -436,7 +443,7 @@ export default function DashboardScreen() {
             <View style={styles.popupHeader}>
               <View style={styles.popupTitleRow}>
                 <View style={styles.popupIconBadge}>
-                  <Ionicons name="settings" size={18} color="#2563EB" />
+                  <Ionicons name="settings" size={18} color="#7C3AED" />
                 </View>
                 <View>
                   <Text style={styles.popupTitle}>Quick Settings</Text>
@@ -449,12 +456,12 @@ export default function DashboardScreen() {
                 onPress={() => setSettingsVisible(false)}
                 hitSlop={8}
               >
-                <Ionicons name="close" size={22} color="#64748B" />
+                <Ionicons name="close" size={22} color="#6B6A8A" />
               </TouchableOpacity>
             </View>
 
             {accountLoading ? (
-              <ActivityIndicator color="#2563EB" style={{ marginVertical: 20 }} />
+              <ActivityIndicator color="#7C3AED" style={{ marginVertical: 20 }} />
             ) : (
               <>
                 <Text style={styles.fieldLabel}>Exam Alert Lead Days</Text>
@@ -468,12 +475,13 @@ export default function DashboardScreen() {
                 <Text style={styles.fieldLabel}>
                   Semester End Date (YYYY-MM-DD)
                 </Text>
-                <TextInput
+                <DateField
                   style={styles.fieldInput}
                   placeholder="2027-05-30"
-                  placeholderTextColor="#94A3B8"
+                  placeholderTextColor="#A3A1BF"
                   value={semesterEndDate}
-                  onChangeText={setSemesterEndDate}
+                  onChange={setSemesterEndDate}
+                  title="Semester end date"
                 />
 
                 <View style={styles.switchRow}>
@@ -486,8 +494,8 @@ export default function DashboardScreen() {
                   <Switch
                     value={manualExamMode}
                     onValueChange={setManualExamMode}
-                    trackColor={{ false: '#CBD5E1', true: '#93C5FD' }}
-                    thumbColor={manualExamMode ? '#2563EB' : '#F8FAFC'}
+                    trackColor={{ false: '#D6D1EC', true: '#C4B5FD' }}
+                    thumbColor={manualExamMode ? '#7C3AED' : '#FAF9FF'}
                   />
                 </View>
 
@@ -525,29 +533,15 @@ export default function DashboardScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#F4F7FB',
+    backgroundColor: '#F6F4FE',
   },
   scrollContent: {
-    paddingHorizontal: 20,
+    paddingHorizontal: 18,
     paddingTop: 8,
-    paddingBottom: 32,
+    paddingBottom: 28,
   },
   headerLayer: {
     zIndex: 10,
-  },
-  heroBanner: {
-    backgroundColor: '#FFFFFF',
-    borderRadius: 20,
-    padding: 16,
-    marginTop: 8,
-    marginBottom: 14,
-    borderWidth: 1,
-    borderColor: '#E8EEF5',
-    shadowColor: '#0F172A',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.03,
-    shadowRadius: 8,
-    elevation: 2,
   },
   quickRow: {
     flexDirection: 'row',
@@ -560,22 +554,25 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 6,
-    paddingVertical: 11,
-    borderRadius: 12,
-    backgroundColor: '#EFF6FF',
+    paddingVertical: 12,
+    borderRadius: 999,
+    backgroundColor: 'rgba(255,255,255,0.2)',
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.35)',
   },
   quickPillText: {
     fontSize: 13,
-    fontWeight: '700',
-    color: '#2563EB',
+    fontWeight: '800',
+    color: '#FFFFFF',
   },
   quickPillPrimary: {
-    backgroundColor: '#2563EB',
+    backgroundColor: '#FFFFFF',
+    borderColor: '#FFFFFF',
   },
   quickPillPrimaryText: {
     fontSize: 13,
-    fontWeight: '700',
-    color: '#FFFFFF',
+    fontWeight: '800',
+    color: '#6D28D9',
   },
   hubCard: {
     backgroundColor: '#FFFFFF',
@@ -583,11 +580,11 @@ const styles = StyleSheet.create({
     padding: 16,
     marginBottom: 14,
     borderWidth: 1,
-    borderColor: '#E8EEF5',
-    shadowColor: '#0F172A',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.03,
-    shadowRadius: 8,
+    borderColor: '#ECE7FB',
+    shadowColor: '#6D28D9',
+    shadowOffset: { width: 0, height: 6 },
+    shadowOpacity: 0.08,
+    shadowRadius: 16,
     elevation: 2,
   },
   hubHeaderRow: {
@@ -597,45 +594,75 @@ const styles = StyleSheet.create({
     marginBottom: 12,
   },
   hubTitle: {
-    fontSize: 16,
-    fontWeight: '800',
-    color: '#0F172A',
+    fontSize: 18,
+    fontWeight: '900',
+    color: '#1E1B4B',
+    letterSpacing: -0.3,
   },
   hubHint: {
-    fontSize: 12,
-    fontWeight: '600',
-    color: '#64748B',
+    fontSize: 11,
+    fontWeight: '800',
+    color: '#7C3AED',
+    backgroundColor: '#F3EEFF',
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: 999,
+    overflow: 'hidden',
   },
   hubGrid: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: 10,
+    justifyContent: 'space-between',
+    rowGap: 12,
+  },
+  hubTileWrap: {
+    width: '48%',
+    borderRadius: 22,
+    shadowColor: '#6D28D9',
+    shadowOffset: { width: 0, height: 8 },
+    shadowOpacity: 0.2,
+    shadowRadius: 14,
+    elevation: 5,
+  },
+  hubTileGlow: {
+    position: 'absolute',
+    width: 110,
+    height: 110,
+    borderRadius: 55,
+    top: -40,
+    right: -35,
+    backgroundColor: 'rgba(255,255,255,0.18)',
+  },
+  hubArrow: {
+    position: 'absolute',
+    right: 12,
+    bottom: 12,
   },
   hubTile: {
-    width: '48.3%',
-    backgroundColor: '#F8FAFC',
-    borderRadius: 16,
-    padding: 13,
-    borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderRadius: 22,
+    padding: 15,
+    minHeight: 132,
+    overflow: 'hidden',
   },
   hubIconWrap: {
-    width: 40,
-    height: 40,
-    borderRadius: 12,
+    width: 42,
+    height: 42,
+    borderRadius: 14,
     alignItems: 'center',
     justifyContent: 'center',
-    marginBottom: 10,
+    marginBottom: 12,
+    backgroundColor: 'rgba(255,255,255,0.25)',
   },
   hubTileTitle: {
-    fontSize: 14,
-    fontWeight: '800',
-    color: '#0F172A',
+    fontSize: 16,
+    fontWeight: '900',
+    color: '#FFFFFF',
   },
   hubTileSub: {
     fontSize: 12,
-    color: '#64748B',
+    color: 'rgba(255,255,255,0.88)',
     marginTop: 2,
+    fontWeight: '600',
   },
   sectionBlock: {
     marginBottom: 14,
@@ -648,10 +675,10 @@ const styles = StyleSheet.create({
   },
   popupCard: {
     backgroundColor: '#FFFFFF',
-    borderRadius: 22,
-    padding: 18,
+    borderRadius: 26,
+    padding: 20,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: '#E9E4F7',
   },
   popupHeader: {
     flexDirection: 'row',
@@ -669,36 +696,36 @@ const styles = StyleSheet.create({
     width: 38,
     height: 38,
     borderRadius: 12,
-    backgroundColor: '#EFF6FF',
+    backgroundColor: '#F3EEFF',
     alignItems: 'center',
     justifyContent: 'center',
   },
   popupTitle: {
     fontSize: 17,
     fontWeight: '800',
-    color: '#0F172A',
+    color: '#1E1B4B',
   },
   popupSub: {
     fontSize: 12,
-    color: '#64748B',
+    color: '#6B6A8A',
     marginTop: 1,
   },
   infoBox: {
-    backgroundColor: '#F8FAFC',
+    backgroundColor: '#FAF9FF',
     borderRadius: 14,
     padding: 12,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: '#E9E4F7',
     gap: 6,
     marginBottom: 14,
   },
   infoLine: {
     fontSize: 13,
-    color: '#334155',
+    color: '#3F3D68',
   },
   infoKey: {
     fontWeight: '700',
-    color: '#0F172A',
+    color: '#1E1B4B',
   },
   popupActions: {
     flexDirection: 'row',
@@ -706,14 +733,14 @@ const styles = StyleSheet.create({
   },
   secondaryBtn: {
     flex: 1,
-    backgroundColor: '#EFF6FF',
+    backgroundColor: '#F3EEFF',
     borderRadius: 12,
     paddingVertical: 12,
     alignItems: 'center',
     justifyContent: 'center',
   },
   secondaryBtnText: {
-    color: '#2563EB',
+    color: '#7C3AED',
     fontWeight: '700',
     fontSize: 13,
   },
@@ -737,18 +764,18 @@ const styles = StyleSheet.create({
   fieldLabel: {
     fontSize: 12,
     fontWeight: '700',
-    color: '#475569',
+    color: '#4B4870',
     marginTop: 6,
     marginBottom: 5,
   },
   fieldInput: {
     borderWidth: 1,
-    borderColor: '#CBD5E1',
+    borderColor: '#D6D1EC',
     borderRadius: 11,
     paddingHorizontal: 12,
     paddingVertical: 9,
-    backgroundColor: '#F8FAFC',
-    color: '#0F172A',
+    backgroundColor: '#FAF9FF',
+    color: '#1E1B4B',
     fontSize: 13,
   },
   switchRow: {
@@ -760,15 +787,15 @@ const styles = StyleSheet.create({
   switchTitle: {
     fontSize: 13,
     fontWeight: '700',
-    color: '#0F172A',
+    color: '#1E1B4B',
   },
   switchSub: {
     fontSize: 11,
-    color: '#64748B',
+    color: '#6B6A8A',
     marginTop: 2,
   },
   primarySaveBtn: {
-    backgroundColor: '#2563EB',
+    backgroundColor: '#7C3AED',
     borderRadius: 12,
     paddingVertical: 12,
     alignItems: 'center',

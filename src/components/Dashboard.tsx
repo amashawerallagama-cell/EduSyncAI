@@ -83,7 +83,7 @@ export function TodaysPlan({ examModeActive = false, onPressTask }: TodaysPlanPr
   if (loading) {
     return (
       <View style={[styles.card, styles.center]}>
-        <ActivityIndicator size="small" color="#2563EB" />
+        <ActivityIndicator size="small" color="#7C3AED" />
       </View>
     );
   }
@@ -129,7 +129,7 @@ export function TodaysPlan({ examModeActive = false, onPressTask }: TodaysPlanPr
               <Ionicons
                 name={item.completed ? 'checkmark-circle' : 'ellipse-outline'}
                 size={25}
-                color={item.completed ? '#10B981' : examModeActive ? '#DC2626' : '#94A3B8'}
+                color={item.completed ? '#10B981' : examModeActive ? '#DC2626' : '#A3A1BF'}
               />
               <View style={styles.taskTextContainer}>
                 <Text
@@ -148,7 +148,7 @@ export function TodaysPlan({ examModeActive = false, onPressTask }: TodaysPlanPr
                 )}
               </View>
             </View>
-            <Ionicons name="chevron-forward" size={18} color="#CBD5E1" />
+            <Ionicons name="chevron-forward" size={18} color="#D6D1EC" />
           </TouchableOpacity>
         ))
       )}
@@ -162,14 +162,14 @@ export function TodaysPlan({ examModeActive = false, onPressTask }: TodaysPlanPr
         <Ionicons
           name="folder-open-outline"
           size={20}
-          color="#2563EB"
+          color="#7C3AED"
           style={{ marginRight: 8 }}
         />
         <Text style={styles.materialsBtnText}>View Study Materials</Text>
         <Ionicons
           name="arrow-forward"
           size={16}
-          color="#2563EB"
+          color="#7C3AED"
           style={{ marginLeft: 'auto' }}
         />
       </TouchableOpacity>
@@ -184,11 +184,11 @@ const styles = StyleSheet.create({
     padding: 18,
     marginBottom: 16,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
-    shadowColor: '#0F172A',
+    borderColor: '#E9E4F7',
+    shadowColor: '#6D28D9',
     shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.04,
-    shadowRadius: 10,
+    shadowOpacity: 0.08,
+    shadowRadius: 16,
     elevation: 2,
   },
   examCardBorder: {
@@ -216,7 +216,7 @@ const styles = StyleSheet.create({
   cardTitle: {
     fontSize: 18,
     fontWeight: '700',
-    color: '#0F172A',
+    color: '#1E1B4B',
   },
   examTag: {
     backgroundColor: '#FEE2E2',
@@ -231,7 +231,7 @@ const styles = StyleSheet.create({
   },
   cardBadge: {
     fontSize: 13,
-    color: '#2563EB',
+    color: '#7C3AED',
     fontWeight: '700',
   },
   taskRow: {
@@ -253,20 +253,20 @@ const styles = StyleSheet.create({
   taskTitle: {
     fontSize: 15,
     fontWeight: '700',
-    color: '#0F172A',
+    color: '#1E1B4B',
   },
   completedText: {
     textDecorationLine: 'line-through',
-    color: '#94A3B8',
+    color: '#A3A1BF',
   },
   taskSubtitle: {
     fontSize: 13,
-    color: '#64748B',
+    color: '#6B6A8A',
     marginTop: 2,
   },
   borderBottom: {
     borderBottomWidth: 1,
-    borderBottomColor: '#F1F5F9',
+    borderBottomColor: '#F3F0FB',
   },
   emptyContainer: {
     paddingVertical: 16,
@@ -274,22 +274,22 @@ const styles = StyleSheet.create({
   },
   emptyText: {
     fontSize: 14,
-    color: '#64748B',
+    color: '#6B6A8A',
     textAlign: 'center',
   },
   materialsBtn: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#EFF6FF',
+    backgroundColor: '#F3EEFF',
     borderWidth: 1,
-    borderColor: '#DBEAFE',
+    borderColor: '#EDE4FF',
     paddingVertical: 12,
     paddingHorizontal: 16,
     borderRadius: 12,
     marginTop: 14,
   },
   materialsBtnText: {
-    color: '#2563EB',
+    color: '#7C3AED',
     fontSize: 14,
     fontWeight: '700',
   },

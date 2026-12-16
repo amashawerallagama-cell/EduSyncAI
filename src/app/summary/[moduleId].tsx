@@ -1,3 +1,5 @@
+import { LinearGradient } from 'expo-linear-gradient';
+import { DecorBlobs } from '@/components/ui/DecorBlobs';
 import { Ionicons } from '@expo/vector-icons';
 import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import { onAuthStateChanged } from 'firebase/auth';
@@ -117,7 +119,7 @@ export default function ModuleSummaryScreen() {
   if (loading) {
     return (
       <View style={styles.center}>
-        <ActivityIndicator size="large" color="#2563EB" />
+        <ActivityIndicator size="large" color="#7C3AED" />
       </View>
     );
   }
@@ -130,7 +132,7 @@ export default function ModuleSummaryScreen() {
         <RefreshControl
           refreshing={refreshing}
           onRefresh={handleRefresh}
-          tintColor="#2563EB"
+          tintColor="#7C3AED"
         />
       }
     >
@@ -140,15 +142,21 @@ export default function ModuleSummaryScreen() {
           onPress={() => router.back()}
           activeOpacity={0.8}
         >
-          <Ionicons name="arrow-back" size={20} color="#0F172A" />
+          <Ionicons name="arrow-back" size={20} color="#1E1B4B" />
           <Text style={styles.backText}>Back</Text>
         </TouchableOpacity>
       </View>
 
-      <View style={styles.moduleHeaderCard}>
-        <Text style={styles.modCode}>{headerCode}</Text>
-        <Text style={styles.modTitle}>{headerName}</Text>
-      </View>
+      <LinearGradient
+        colors={['#059669', '#10B981', '#06B6D4']}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 1, y: 1 }}
+        style={styles.moduleHeaderCard}
+      >
+        <DecorBlobs />
+        <Text style={[styles.modCode, styles.onGradCode]}>{headerCode}</Text>
+        <Text style={[styles.modTitle, styles.onGradTitle]}>{headerName}</Text>
+      </LinearGradient>
 
       {!currentModule ? (
         <View style={styles.sectionCard}>
@@ -226,7 +234,7 @@ export default function ModuleSummaryScreen() {
                     <Ionicons
                       name="chevron-forward"
                       size={20}
-                      color="#475569"
+                      color="#4B4870"
                     />
                   </TouchableOpacity>
                 );
@@ -255,7 +263,7 @@ const styles = StyleSheet.create({
     padding: 18,
     paddingTop: 46,
     paddingBottom: 34,
-    backgroundColor: '#F4F7FB',
+    backgroundColor: '#F6F4FE',
     flexGrow: 1,
   },
   center: {
@@ -263,7 +271,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     padding: 20,
-    backgroundColor: '#F4F7FB',
+    backgroundColor: '#F6F4FE',
   },
   topBar: {
     flexDirection: 'row',
@@ -277,32 +285,51 @@ const styles = StyleSheet.create({
     backgroundColor: '#FFFFFF',
     paddingHorizontal: 12,
     paddingVertical: 8,
-    borderRadius: 12,
+    borderRadius: 999,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: '#DDD0FE',
   },
   backText: {
     fontSize: 13,
     fontWeight: '700',
-    color: '#0F172A',
+    color: '#1E1B4B',
   },
   moduleHeaderCard: {
-    backgroundColor: '#FFFFFF',
-    borderRadius: 16,
-    padding: 16,
-    borderWidth: 1,
-    borderColor: '#E2E8F0',
-    marginBottom: 14,
+    borderRadius: 26,
+    padding: 20,
+    paddingVertical: 22,
+    marginBottom: 16,
+    overflow: 'hidden',
+  },
+  onGradCode: {
+    color: 'rgba(255,255,255,0.9)',
+    alignSelf: 'flex-start',
+    backgroundColor: 'rgba(255,255,255,0.2)',
+    paddingHorizontal: 10,
+    paddingVertical: 3,
+    borderRadius: 999,
+    overflow: 'hidden',
+    letterSpacing: 0.4,
+  },
+  onGradTitle: {
+    color: '#FFFFFF',
+    fontSize: 22,
+    fontWeight: '900',
+    marginTop: 8,
+    letterSpacing: -0.3,
+  },
+  onGradSub: {
+    color: 'rgba(255,255,255,0.88)',
   },
   modCode: {
     fontSize: 12,
     fontWeight: '700',
-    color: '#2563EB',
+    color: '#7C3AED',
   },
   modTitle: {
     fontSize: 18,
     fontWeight: '800',
-    color: '#0F172A',
+    color: '#1E1B4B',
     marginTop: 2,
   },
   sectionCard: {
@@ -310,17 +337,17 @@ const styles = StyleSheet.create({
     borderRadius: 20,
     padding: 16,
     borderWidth: 1,
-    borderColor: '#E8EEF5',
+    borderColor: '#ECE7FB',
     marginBottom: 14,
   },
   cardHeading: {
     fontSize: 16,
     fontWeight: '800',
-    color: '#0F172A',
+    color: '#1E1B4B',
   },
   cardHelper: {
     fontSize: 12,
-    color: '#64748B',
+    color: '#6B6A8A',
     marginTop: 2,
     marginBottom: 14,
   },
@@ -331,33 +358,33 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
-    backgroundColor: '#F8FAFC',
+    backgroundColor: '#FAF9FF',
     borderRadius: 15,
     padding: 14,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: '#E9E4F7',
   },
   lessonIndexBadge: {
     width: 32,
     height: 32,
     borderRadius: 10,
-    backgroundColor: '#DBEAFE',
+    backgroundColor: '#EDE4FF',
     alignItems: 'center',
     justifyContent: 'center',
   },
   lessonIndexText: {
     fontSize: 13,
     fontWeight: '800',
-    color: '#1D4ED8',
+    color: '#6D28D9',
   },
   lessonRowTitle: {
     fontSize: 14,
     fontWeight: '700',
-    color: '#0F172A',
+    color: '#1E1B4B',
   },
   lessonRowMeta: {
     fontSize: 12,
-    color: '#64748B',
+    color: '#6B6A8A',
     marginTop: 2,
   },
   statusBadge: {
@@ -386,22 +413,22 @@ const styles = StyleSheet.create({
     color: '#3730A3',
   },
   contentBox: {
-    backgroundColor: '#F8FAFC',
+    backgroundColor: '#FAF9FF',
     borderRadius: 15,
     padding: 15,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: '#E9E4F7',
   },
   emptySub: {
     fontSize: 13,
-    color: '#64748B',
+    color: '#6B6A8A',
     lineHeight: 20,
     textAlign: 'center',
   },
   premiumBtn: {
     flexDirection: 'row',
     gap: 8,
-    backgroundColor: '#0F172A',
+    backgroundColor: '#1E1B4B',
     borderRadius: 16,
     paddingVertical: 15,
     paddingHorizontal: 16,

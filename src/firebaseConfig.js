@@ -1,6 +1,11 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { initializeApp } from 'firebase/app';
-import { getReactNativePersistence, initializeAuth } from 'firebase/auth';
+import {
+  browserLocalPersistence,
+  getReactNativePersistence,
+  initializeAuth,
+} from 'firebase/auth';
+import { Platform } from 'react-native';
 import { getFirestore } from 'firebase/firestore';
 
 const firebaseConfig = {
@@ -15,9 +20,14 @@ const firebaseConfig = {
 // Initialize Firebase App
 const app = initializeApp(firebaseConfig);
 
-// Initialize Firebase Auth with Persistence
+// Initialize Firebase Auth with persistence.
+// getReactNativePersistence only exists in Firebase's React Native build, so the
+// web version uses the browser's local storage instead.
 export const auth = initializeAuth(app, {
-  persistence: getReactNativePersistence(AsyncStorage),
+  persistence:
+    Platform.OS === 'web'
+      ? browserLocalPersistence
+      : getReactNativePersistence(AsyncStorage),
 });
 
 // Initialize Firestore
