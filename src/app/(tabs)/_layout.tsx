@@ -1,11 +1,18 @@
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Tabs } from 'expo-router';
-import { ComponentProps } from 'react';
+import { onAuthStateChanged } from 'firebase/auth';
+import { ComponentProps, useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Brand, Gradients } from '@/constants/theme';
+import { auth } from '../../firebaseConfig';
+import {
+  getExamPremiumStatus,
+  isExamModeUnlockedCached,
+  subscribeExamModeUnlocked,
+} from '../../services/examPremiumService';
 
 type IconName = ComponentProps<typeof Ionicons>['name'];
 
@@ -37,8 +44,36 @@ function TabIcon({
   );
 }
 
+/** Exam Mode tab icon: shows a lock badge until the premium code is redeemed. */
+function ExamTabIcon({ focused, unlocked }: { focused: boolean; unlocked: boolean }) {
+  return (
+    <View>
+      <TabIcon focused={focused} active="trophy" inactive="trophy-outline" />
+      {!unlocked ? (
+        <View style={styles.lockBadge}>
+          <Ionicons name="lock-closed" size={9} color="#FFFFFF" />
+        </View>
+      ) : null}
+    </View>
+  );
+}
+
 export default function TabsLayout() {
   const insets = useSafeAreaInsets();
+  const [examUnlocked, setExamUnlocked] = useState(isExamModeUnlockedCached);
+
+  useEffect(() => subscribeExamModeUnlocked(setExamUnlocked), []);
+  useEffect(
+    () =>
+      onAuthStateChanged(auth, (user) => {
+        if (!user || user.isAnonymous) {
+          setExamUnlocked(false);
+          return;
+        }
+        getExamPremiumStatus(user.uid).catch(() => undefined);
+      }),
+    []
+  );
   const bottomGap = Math.max(insets.bottom, 10);
 
   return (
@@ -98,6 +133,14 @@ export default function TabsLayout() {
       />
 
       <Tabs.Screen
+        name="exam"
+        options={{
+          title: examUnlocked ? 'Exam Mode' : 'Locked',
+          tabBarIcon: ({ focused }) => <ExamTabIcon focused={focused} unlocked={examUnlocked} />,
+        }}
+      />
+
+      <Tabs.Screen
         name="progress"
         options={{
           title: 'Progress',
@@ -120,6 +163,19 @@ const styles = StyleSheet.create({
     width: 44,
     height: 32,
     borderRadius: 16,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  lockBadge: {
+    position: 'absolute',
+    top: -3,
+    right: 2,
+    width: 16,
+    height: 16,
+    borderRadius: 8,
+    backgroundColor: '#DB2777',
+    borderWidth: 1.5,
+    borderColor: '#FFFFFF',
     alignItems: 'center',
     justifyContent: 'center',
   },

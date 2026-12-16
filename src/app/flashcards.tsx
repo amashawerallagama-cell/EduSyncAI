@@ -18,6 +18,7 @@ import {
   StudentModuleWithLessons,
 } from '../services/lessonStudyService';
 import { studyContentStore } from '../services/studyContentStore';
+import { PremiumPromoCard } from '../components/PremiumPromoCard';
 
 export default function FlashcardsModulesScreen() {
   const router = useRouter();
@@ -181,6 +182,7 @@ export default function FlashcardsModulesScreen() {
           Need to cover up the whole module for the exams?, buy the premium today!
         </Text>
       </TouchableOpacity>
+      <PremiumPromoCard />
     </ScrollView>
   );
 }

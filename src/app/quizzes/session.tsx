@@ -21,6 +21,7 @@ import {
     studyContentStore,
     StudyQuizItem,
 } from '../../services/studyContentStore';
+import { PremiumPromoCard } from '../../components/PremiumPromoCard';
 
 export default function LessonQuizSessionScreen() {
   const router = useRouter();
@@ -221,6 +222,7 @@ export default function LessonQuizSessionScreen() {
           )}
         </View>
       )}
+      <PremiumPromoCard />
     </ScrollView>
   );
 }

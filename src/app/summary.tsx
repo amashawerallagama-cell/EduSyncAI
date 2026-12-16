@@ -18,6 +18,7 @@ import {
   getUserModulesWithLessons,
   StudentModuleWithLessons,
 } from '../services/lessonStudyService';
+import { PremiumPromoCard } from '../components/PremiumPromoCard';
 
 export default function SummaryModulesScreen() {
   const router = useRouter();
@@ -179,6 +180,7 @@ export default function SummaryModulesScreen() {
           Need to cover up the whole module for the exams?, buy the premium today!
         </Text>
       </TouchableOpacity>
+      <PremiumPromoCard />
     </ScrollView>
   );
 }

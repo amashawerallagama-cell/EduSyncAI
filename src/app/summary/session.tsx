@@ -18,6 +18,7 @@ import {
     StudentModuleWithLessons,
 } from '../../services/lessonStudyService';
 import { studyContentStore } from '../../services/studyContentStore';
+import { PremiumPromoCard } from '../../components/PremiumPromoCard';
 
 export default function LessonSummarySessionScreen() {
   const router = useRouter();
@@ -132,6 +133,7 @@ export default function LessonSummarySessionScreen() {
           </Text>
         )}
       </View>
+      <PremiumPromoCard />
     </ScrollView>
   );
 }

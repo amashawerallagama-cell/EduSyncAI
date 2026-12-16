@@ -1,14 +1,16 @@
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
-import { ComponentProps, ReactNode } from 'react';
+import { ComponentProps, ComponentRef, ReactNode, useEffect, useRef, useState } from 'react';
 import {
   Animated,
+  Keyboard,
   KeyboardAvoidingView,
   Platform,
   ScrollView,
   StyleProp,
   StyleSheet,
   Text,
+  TextInput,
   TouchableOpacity,
   View,
   ViewStyle,
@@ -59,11 +61,51 @@ export function SignupStepLayout({
   children,
 }: SignupStepLayoutProps) {
   const insets = useSafeAreaInsets();
+  const scrollRef = useRef<ComponentRef<typeof ScrollView>>(null);
+  const [keyboardOpen, setKeyboardOpen] = useState(false);
+
+  // While typing, shrink the header and scroll the focused field into view so
+  // the keyboard never covers what the student is typing.
+  useEffect(() => {
+    const showEvent = Platform.OS === 'ios' ? 'keyboardWillShow' : 'keyboardDidShow';
+    const hideEvent = Platform.OS === 'ios' ? 'keyboardWillHide' : 'keyboardDidHide';
+    let scrollTimer: ReturnType<typeof setTimeout> | undefined;
+
+    const showSub = Keyboard.addListener(showEvent, () => {
+      setKeyboardOpen(true);
+      clearTimeout(scrollTimer);
+      // Wait for the header to collapse and the view to resize, then scroll.
+      scrollTimer = setTimeout(() => {
+        const input = TextInput.State.currentlyFocusedInput() as any;
+        const inner = (scrollRef.current as any)?.getInnerViewRef?.();
+        if (!input || !inner) return;
+        try {
+          input.measureLayout(
+            inner,
+            (_x: number, y: number) => {
+              scrollRef.current?.scrollTo({ y: Math.max(0, y - 70), animated: true });
+            },
+            () => undefined
+          );
+        } catch {
+          // measuring can fail if the field unmounted; nothing to scroll then
+        }
+      }, 250);
+    });
+    const hideSub = Keyboard.addListener(hideEvent, () => setKeyboardOpen(false));
+    return () => {
+      clearTimeout(scrollTimer);
+      showSub.remove();
+      hideSub.remove();
+    };
+  }, []);
 
   return (
     <KeyboardAvoidingView
       style={styles.root}
-      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+      // Android apps are edge-to-edge in this SDK, so the window no longer resizes
+      // for the keyboard by itself: pad on both platforms.
+      behavior="padding"
     >
       <LinearGradient
         colors={Gradients.hero}
@@ -96,21 +138,30 @@ export function SignupStepLayout({
           ))}
         </View>
 
-        <View style={styles.titleRow}>
-          <View style={styles.titleIcon}>
-            <Ionicons name={icon} size={22} color="#FFFFFF" />
-          </View>
-          <Text style={styles.title}>{title}</Text>
-        </View>
+        {keyboardOpen ? (
+          <Text style={styles.titleCompact} numberOfLines={1}>
+            {title}
+          </Text>
+        ) : (
+          <>
+            <View style={styles.titleRow}>
+              <View style={styles.titleIcon}>
+                <Ionicons name={icon} size={22} color="#FFFFFF" />
+              </View>
+              <Text style={styles.title}>{title}</Text>
+            </View>
 
-        <View style={styles.guideBubble}>
-          <Ionicons name="sparkles" size={15} color="#FDE68A" />
-          <Text style={styles.guideText}>{guide}</Text>
-        </View>
+            <View style={styles.guideBubble}>
+              <Ionicons name="sparkles" size={15} color="#FDE68A" />
+              <Text style={styles.guideText}>{guide}</Text>
+            </View>
+          </>
+        )}
       </LinearGradient>
 
       <View style={styles.sheet}>
         <ScrollView
+          ref={scrollRef}
           contentContainerStyle={styles.sheetContent}
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}
@@ -130,7 +181,13 @@ export function SignupStepLayout({
           <Animated.View style={contentStyle}>{children}</Animated.View>
         </ScrollView>
 
-        <View style={[styles.footer, { paddingBottom: Math.max(insets.bottom, 12) + 8 }]}>
+        <View
+          style={[
+            styles.footer,
+            // The home-indicator gap is not needed while the keyboard covers it.
+            { paddingBottom: keyboardOpen ? 10 : Math.max(insets.bottom, 12) + 8 },
+          ]}
+        >
           {primaryDisabled && disabledHint ? (
             <Text style={styles.disabledHint}>{disabledHint}</Text>
           ) : null}
@@ -206,6 +263,7 @@ const styles = StyleSheet.create({
   },
   progressSegmentDone: { backgroundColor: '#FFFFFF' },
   titleRow: { flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 20 },
+  titleCompact: { marginTop: 12, fontSize: 17, fontWeight: '900', color: '#FFFFFF' },
   titleIcon: {
     width: 44,
     height: 44,

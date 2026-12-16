@@ -8,7 +8,12 @@
     "scheme": "edusyncai",
     "userInterfaceStyle": "automatic",
     "ios": {
-      "icon": "./assets/expo.icon"
+      "icon": "./assets/expo.icon",
+      "infoPlist": {
+        "LSApplicationQueriesSchemes": [
+          "googlegmail"
+        ]
+      }
     },
     "android": {
       "package": "com.amasha.edusyncai",

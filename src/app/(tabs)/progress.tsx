@@ -1,6 +1,7 @@
 import { EduSyncHeader } from '@/components/EduSyncHeader';
 import { CalendarModal } from '@/components/ui/DateField';
 import { Ionicons } from '@expo/vector-icons';
+import { useFocusEffect, useRouter } from 'expo-router';
 import { onAuthStateChanged } from 'firebase/auth';
 import { collection, doc, getDoc, getDocs } from 'firebase/firestore';
 import { useCallback, useEffect, useMemo, useState } from 'react';
@@ -17,6 +18,11 @@ import { auth, db } from '../../firebaseConfig';
 import { getUserMaterials, StudyMaterial } from '../../services/materialService';
 import { updateModuleExamDate } from '../../services/semesterService';
 import { studyContentStore } from '../../services/studyContentStore';
+import {
+  getMockExamResults,
+  MockExamResult,
+  summarizeMockExams,
+} from '../../services/mockExamService';
 
 interface TopicItem {
   id?: string;
@@ -52,6 +58,8 @@ export default function ProgressTab() {
   const [semesterEndDate, setSemesterEndDate] = useState<string | null>(null);
   const [editingExamModule, setEditingExamModule] = useState<ModuleRecord | null>(null);
   const [savingExamId, setSavingExamId] = useState<string | null>(null);
+  const [mockResults, setMockResults] = useState<MockExamResult[]>([]);
+  const router = useRouter();
   const [storeSummary, setStoreSummary] = useState(() =>
     studyContentStore.getProgressSummary()
   );
@@ -68,16 +76,19 @@ export default function ProgressTab() {
     setModules([]);
     setMaterials([]);
     setSemesterEndDate(null);
+    setMockResults([]);
   }, []);
 
   const loadProgressData = useCallback(async (userId: string) => {
     try {
       setLoading(true);
-      const [userSnap, modSnap, mats] = await Promise.all([
+      const [userSnap, modSnap, mats, mocks] = await Promise.all([
         getDoc(doc(db, 'users', userId)).catch(() => null),
         getDocs(collection(db, 'users', userId, 'modules')).catch(() => null),
         getUserMaterials(userId).catch(() => []),
+        getMockExamResults(userId).catch(() => []),
       ]);
+      setMockResults(mocks);
 
       if (userSnap?.exists()) {
         const u = userSnap.data() as any;
@@ -120,6 +131,18 @@ export default function ProgressTab() {
     });
     return unsub;
   }, [loadProgressData, resetProgressState]);
+
+  // Refresh mock exam results whenever the tab is opened (e.g. after a paper).
+  useFocusEffect(
+    useCallback(() => {
+      if (!uid) return;
+      getMockExamResults(uid)
+        .then(setMockResults)
+        .catch(() => undefined);
+    }, [uid])
+  );
+
+  const mockSummary = useMemo(() => summarizeMockExams(mockResults), [mockResults]);
 
   const stats = useMemo(() => {
     const allTopics = modules.flatMap((m) => m.topics || []);
@@ -167,9 +190,11 @@ export default function ProgressTab() {
         ? Math.min(100, Math.round((completedCount / completionDenominator) * 100))
         : 0;
 
+    const hasMockExams = mockSummary.averageLatestScore !== null;
     const hasEnoughData =
-      totalTopics > 0 &&
-      (studiedCount > 0 || quizQuestionCount > 0 || totalRatingActions > 0);
+      hasMockExams ||
+      (totalTopics > 0 &&
+        (studiedCount > 0 || quizQuestionCount > 0 || totalRatingActions > 0));
 
     const topicMasteryScore =
       totalRatingActions > 0
@@ -192,8 +217,14 @@ export default function ProgressTab() {
         50
     );
 
-    const mockExamScore =
-      totalQuizAnswered > 0
+    // Full-module mock exams (Exam Mode) are the best signal of exam readiness:
+    // their score is weighted by how much of each module the papers covered.
+    const mockExamScore = hasMockExams
+      ? Math.round(
+          (mockSummary.averageLatestScore ?? 0) *
+            (0.5 + 0.5 * ((mockSummary.averageCoverage ?? 0) / 100))
+        )
+      : totalQuizAnswered > 0
         ? Math.round((totalQuizCorrect / totalQuizAnswered) * 100)
         : quizQuestionCount > 0
         ? Math.min(
@@ -204,13 +235,15 @@ export default function ProgressTab() {
           )
         : 0;
 
-    const readinessScore = hasEnoughData
-      ? Math.round(
-          topicMasteryScore * 0.6 +
-            revisionRetentionScore * 0.2 +
-            mockExamScore * 0.2
-        )
-      : null;
+    const readinessScore = !hasEnoughData
+      ? null
+      : hasMockExams
+        ? Math.round(
+            topicMasteryScore * 0.4 + revisionRetentionScore * 0.2 + mockExamScore * 0.4
+          )
+        : Math.round(
+            topicMasteryScore * 0.6 + revisionRetentionScore * 0.2 + mockExamScore * 0.2
+          );
 
     const hardLessons = Object.values(byLessonKey)
       .filter((item) => item.ratingsCount.hard > 0)
@@ -233,6 +266,8 @@ export default function ProgressTab() {
       completionPct,
       hasEnoughData,
       readinessScore,
+      hasMockExams,
+      mockExamScore,
       weakTopics,
       byRating,
       totalReviewed,
@@ -241,7 +276,7 @@ export default function ProgressTab() {
       completedSummariesCount,
       lessonFlashcardList: Object.values(byLessonKey),
     };
-  }, [modules, materials, storeSummary]);
+  }, [modules, materials, storeSummary, mockSummary]);
 
   const handleExamDateChange = async (mod: ModuleRecord, nextDate: string | null) => {
     setEditingExamModule(null);
@@ -391,11 +426,52 @@ export default function ProgressTab() {
           <>
             <Text style={styles.readinessValue}>{stats.readinessScore}%</Text>
             <Text style={styles.formulaNote}>
-              Weighted: Mastery (60%) + Revision/Retention (20%) + Mock
-              Performance (20%)
+              {stats.hasMockExams
+                ? 'Weighted: Mastery (40%) + Revision/Retention (20%) + Mock Exams (40%)'
+                : 'Weighted: Mastery (60%) + Revision/Retention (20%) + Mock Performance (20%)'}
             </Text>
           </>
         )}
+
+        <View style={styles.mockBlock}>
+          <View style={styles.rowBetween}>
+            <Text style={styles.mockTitle}>Mock exams</Text>
+            {mockSummary.totalAttempts > 0 ? (
+              <Text style={styles.mockMeta}>
+                {mockSummary.totalAttempts} paper{mockSummary.totalAttempts === 1 ? '' : 's'} ·
+                avg {mockSummary.averageLatestScore}%
+              </Text>
+            ) : null}
+          </View>
+          {mockSummary.modules.length === 0 ? (
+            <TouchableOpacity style={styles.mockEmpty} onPress={() => router.push('/(tabs)/exam')}>
+              <Ionicons name="trophy-outline" size={18} color="#7C3AED" />
+              <Text style={styles.mockEmptyText}>
+                Take full-module mock exams in Exam Mode to boost your readiness score.
+              </Text>
+              <Ionicons name="chevron-forward" size={16} color="#7C3AED" />
+            </TouchableOpacity>
+          ) : (
+            mockSummary.modules.map((m) => (
+              <View key={m.moduleId} style={styles.mockRow}>
+                <View style={styles.rowBetween}>
+                  <Text style={styles.mockModule} numberOfLines={1}>
+                    {m.moduleCode} • {m.moduleName}
+                  </Text>
+                  <Text style={styles.mockScore}>{m.latestScore}%</Text>
+                </View>
+                <View style={styles.mockTrack}>
+                  <View style={[styles.mockFill, { width: `${m.coveragePercent}%` }]} />
+                </View>
+                <Text style={styles.mockMeta}>
+                  Module covered {m.coveragePercent}% · best {m.bestScore}% · {m.attempts} paper
+                  {m.attempts === 1 ? '' : 's'}
+                  {m.weakTopics.length > 0 ? ` · revise: ${m.weakTopics.slice(0, 2).join(', ')}` : ''}
+                </Text>
+              </View>
+            ))
+          )}
+        </View>
       </View>
 
       {/* Exam Countdowns per Module */}
@@ -568,6 +644,29 @@ const styles = StyleSheet.create({
   notEnoughText: { fontSize: 15, fontWeight: '700', color: '#D97706' },
   readinessValue: { fontSize: 32, fontWeight: '900', color: '#059669' },
   formulaNote: { fontSize: 11, color: '#6B6A8A', marginTop: 4 },
+  mockBlock: {
+    marginTop: 14,
+    paddingTop: 12,
+    borderTopWidth: 1,
+    borderTopColor: '#F1EEFA',
+    gap: 10,
+  },
+  mockTitle: { fontSize: 14, fontWeight: '800', color: '#1E1B4B' },
+  mockMeta: { fontSize: 11.5, color: '#6B6A8A' },
+  mockEmpty: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    padding: 12,
+    borderRadius: 14,
+    backgroundColor: '#F3EEFF',
+  },
+  mockEmptyText: { flex: 1, fontSize: 12.5, color: '#4B4870', lineHeight: 18 },
+  mockRow: { gap: 5 },
+  mockModule: { flex: 1, fontSize: 13, fontWeight: '700', color: '#1E1B4B' },
+  mockScore: { fontSize: 14, fontWeight: '900', color: '#7C3AED' },
+  mockTrack: { height: 7, borderRadius: 4, backgroundColor: '#F1EEFA', overflow: 'hidden' },
+  mockFill: { height: '100%', borderRadius: 4, backgroundColor: '#8B5CF6' },
   modRow: {
     flexDirection: 'row',
     alignItems: 'center',

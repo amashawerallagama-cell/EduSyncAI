@@ -23,6 +23,7 @@ import {
     studyContentStore,
     StudyFlashcardItem,
 } from '../../services/studyContentStore';
+import { PremiumPromoCard } from '../../components/PremiumPromoCard';
 
 export default function LessonFlashcardSessionScreen() {
   const router = useRouter();
@@ -274,6 +275,7 @@ export default function LessonFlashcardSessionScreen() {
           )}
         </>
       )}
+      <PremiumPromoCard />
     </ScrollView>
   );
 }
